@@ -1,0 +1,1 @@
+{"name": "lu980", "n": 980, "K": 4, "T": 3, "ours-ponder": {"s": 76.1, "gap": 0.0, "best_single": 0.0705, "median_single": 0.0926}, "lkh-equal-wall": {"s": 29.3, "gap": 0.0529}, "lkh-equal-cpu": {"s": 13.1, "gap": 0.1146, "TIME_LIMIT": 12}}

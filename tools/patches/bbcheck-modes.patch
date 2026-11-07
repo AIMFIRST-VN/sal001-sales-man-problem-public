@@ -1,0 +1,133 @@
+--- bbcheck.c.orig
++++ bbcheck.c
+@@ -27,6 +27,8 @@
+ static char *prooffname = (char *) NULL;
+ static char *tsplibfname = (char *) NULL;
+ static int verify_hk = 0;
++static int partial = 0, nopen = 0, strict = 0, nunver = 0;
++static int hklo = 0, hkhi = -1;         /* -c lo:hi: Held-Karp only for cuts lo..hi-1 (split -h over machines) */  /* -s: every cut must be verified */      /* -p: leaves without a dual are OPEN, not errors */
+ 
+ static int
+     checkcuts (int ncount, int ncuts, BBtsp_lpcuts *cuts, BBcuttype *cutlist,
+@@ -102,6 +104,11 @@
+     rval = checkcuts (ncount, ncuts, p->cuts, cutlist, verify_hk);
+     BBcheck_rval (rval, "checkcuts failed");
+     printf ("Cut Check Time: %.2f seconds\n", BButil_zeit () - tzeit);
++    if (nunver) {
++        printf ("%s: %d cuts not verified (no class, no proof, or Held-Karp without -h)\n",
++                strict ? "ERROR" : "WARNING", nunver);
++        if (strict) { rval = 1; goto CLEANUP; }
++    }
+ 
+     rval = BBprice_elim (p->cuts, p->lproof[0].exact_dual, &dat, upbound,
+               p->lpbound, ncount, &elist, &ecount, &fixlist, &fixcount, 0);
+@@ -113,6 +120,11 @@
+     BBcheck_rval (rval, "checktree failed");
+     printf ("Tree Check Time: %.2f seconds\n", BButil_zeit () - tzeit);
+ 
++    if (nopen) {
++        printf ("PARTIAL: %d open leaves; root, cuts and every other leaf verified against tour %.0f\n",
++                nopen, upbound);
++        rval = 2; goto CLEANUP;
++    }
+     printf ("Verified optimal value: %.0f\n", upbound); 
+     printf ("Total Running Time: %.2f seconds\n", BButil_zeit () - szeit);
+     fflush (stdout);
+@@ -206,13 +218,13 @@
+                 BButil_free_lpcut_in (&ibro);
+                 niso++;
+             } else if (cutlist[i].hk == 1) {
+-                if (doheld) {
++                if (doheld && (hkhi < 0 || (i >= hklo && i < hkhi))) {
+                     printf ("Call Held-Karp for cut %d ...\n", i);
+                     fflush (stdout);
+                     rval = BBcuts_verify (&cut, ncount, BB_TYPE_OTHER, &type,
+                                                       (BBdatagroup *) NULL);
+                     BBcheck_rval (rval, "BBcuts_verify failed for Held-Karp");
+-                }
++                } else if (doheld) nunver++;
+                 nhk++;
+             } else {
+                 if (cutlist[i].proof) {
+@@ -223,6 +235,7 @@
+                     nver++;
+                 } else {
+                     printf ("Need a proof for cut %d\n", i); fflush (stdout);
++                    nunver++;
+                 }
+             }
+             BButil_free_lpcut_in (&cut);
+@@ -230,6 +243,7 @@
+         if (nhk > 0 && !doheld) {
+             printf ("Need to verify %d cuts with Held-Karp\n", nhk);
+             fflush (stdout);
++            nunver += nhk;
+         }
+         printf ("Distribution of cuts\n");
+         printf ("    %4d subtours\n", nsubtour);
+@@ -356,6 +370,10 @@
+     }
+ 
+     if (depth == 0 || lproof[n].child0 == -1) {
++        if (!lproof[n].exact_dual && partial && depth > 0) {
++            printf ("OPEN leaf %d at depth %d\n", n, depth); fflush (stdout);
++            nopen++;  goto CHILDREN;
++        }
+         if (!lproof[n].exact_dual) {
+             printf ("Error: Missing exact_dual data\n"); fflush (stdout);
+             rval = 1;  goto CLEANUP;
+@@ -384,9 +402,19 @@
+             }
+         } else {
+            if (!silent) { printf ("  Root\n"); fflush (stdout); }
++           if (lproof[n].child0 == -1) {   /* root is the only leaf: it must prune too (added, A1) */
++               ubound = BBbigguy_dtobigguy (upbound);
++               BBbigguy_sub (&ubound, BBbigguy_ONE);
++               if (BBbigguy_cmp (bound, ubound) <= 0) {
++                   printf ("\nERROR: root is a leaf but its bound does not prune\n");
++                   fflush (stdout);
++                   rval = 1; goto CLEANUP;
++               }
++           }
+         }
+     }
+ 
++CHILDREN:
+     if (lproof[n].child0 != -1) {
+         rval = checktree (cuts, lproof, ncount, dat, ecount, elist, fixcount,
+                   fixlist, upbound, lproof[n].child0, 0, depth+1, silent);
+@@ -561,11 +589,21 @@
+     int boptind = 1;
+     char *boptarg = (char *) NULL;
+ 
+-    while ((c = BButil_bix_getopt (ac, av, "h?", &boptind, &boptarg)) != EOF) {
++    while ((c = BButil_bix_getopt (ac, av, "c:hps?", &boptind, &boptarg)) != EOF) {
+         switch (c) {
+         case 'h':
+             verify_hk= 1;
+             break;
++        case 'p':
++            partial = 1;
++            break;
++        case 's':
++            strict = 1;
++            break;
++        case 'c':
++            if (sscanf (boptarg, "%d:%d", &hklo, &hkhi) != 2) { usage (av[0]); return 1; }
++            verify_hk = 1;
++            break;
+         default:
+             usage (av[0]);
+             return 1;
+@@ -585,7 +623,10 @@
+ 
+ static void usage (char *fname)
+ {
+-    fprintf (stderr, "Usage: %s [-h] TSPLIB_file proof_file\n", fname);
++    fprintf (stderr, "Usage: %s [-h] [-p] [-s] [-c lo:hi] TSPLIB_file proof_file\n", fname);
+     fprintf (stderr, "   -h    verify non-classified cuts with Held-Karp\n");
++    fprintf (stderr, "   -p    partial proof: report leaves without a dual as OPEN (exit 2)\n");
++    fprintf (stderr, "   -s    strict: fail unless every cut is verified (use with -h)\n");
++    fprintf (stderr, "   -c lo:hi  Held-Karp only for cuts lo..hi-1 (the others count as not verified)\n");
+ }
+ 

@@ -1,0 +1,20 @@
+{"name": "berlin52", "n": 52, "opt": 7542, "T": 5, "lkh-default": {"s": 0.5, "gap": 0.0}, "lkh-fast": {"s": 0.4, "gap": 0.0}, "ours": {"s": 0.6, "open_s": 0.2, "open_gap": 0.0, "gap": 0.0, "leaves": 1}}
+{"name": "xqf131", "n": 131, "opt": 564, "T": 5, "lkh-default": {"s": 0.7, "gap": 0.0}, "lkh-fast": {"s": 0.7, "gap": 0.0}, "ours": {"s": 1.1, "open_s": 0.3, "open_gap": 0.177, "gap": 0.0, "leaves": 1}}
+{"name": "qa194", "n": 194, "opt": 9352, "T": 5, "lkh-default": {"s": 1.0, "gap": 0.0}, "lkh-fast": {"s": 0.7, "gap": 0.0}, "ours": {"s": 1.7, "open_s": 0.8, "open_gap": 0.0, "gap": 0.0, "leaves": 1}}
+{"name": "lin318", "n": 318, "opt": 42029, "T": 5, "lkh-default": {"s": 1.3, "gap": 0.271}, "lkh-fast": {"s": 1.1, "gap": 0.0}, "ours": {"s": 4.0, "open_s": 2.3, "open_gap": 0.0, "gap": 0.0, "leaves": 1}}
+{"name": "pma343", "n": 343, "opt": 1368, "T": 5, "lkh-default": {"s": 5.4, "gap": 0.0}, "lkh-fast": {"s": 4.3, "gap": 0.0}, "ours": {"s": 10.1, "open_s": 4.6, "open_gap": 0.219, "gap": 0.0, "leaves": 1}}
+{"name": "pcb442", "n": 442, "opt": 50778, "T": 5, "lkh-default": {"s": 3.7, "gap": 0.0}, "lkh-fast": {"s": 3.5, "gap": 0.0}, "ours": {"s": 6.6, "open_s": 2.6, "open_gap": 0.0, "gap": 0.0, "leaves": 1}}
+{"name": "uy734", "n": 734, "opt": 79114, "T": 5, "lkh-default": {"s": 6.7, "gap": 0.0}, "lkh-fast": {"s": 4.3, "gap": 0.0}, "ours": {"s": 15.7, "open_s": 9.9, "open_gap": 0.0, "gap": 0.0, "leaves": 1}}
+{"name": "zi929", "n": 929, "opt": 95345, "T": 5, "lkh-default": {"s": 30.0, "gap": 0.026}, "lkh-fast": {"s": 6.0, "gap": 0.0}, "ours": {"s": 25.7, "open_s": 19.7, "open_gap": 0.001, "gap": 0.0, "leaves": 1}}
+{"name": "lu980", "n": 980, "opt": 11340, "T": 5, "lkh-default": {"s": 38.9, "gap": 0.026}, "lkh-fast": {"s": 6.1, "gap": 0.115}, "ours": {"s": 76.0, "open_s": 69.9, "open_gap": 0.141, "gap": 0.071, "leaves": 1}}
+{"name": "xit1083", "n": 1083, "opt": 3558, "T": 5, "lkh-default": {"s": 23.1, "gap": 0.0}, "lkh-fast": {"s": 6.1, "gap": 0.0}, "ours": {"s": 12.7, "open_s": 6.6, "open_gap": 4.89, "gap": 0.0, "leaves": 2}}
+{"name": "dca1389", "n": 1389, "opt": 5085, "T": 6, "lkh-default": {"s": 31.2, "gap": 0.039}, "lkh-fast": {"s": 7.4, "gap": 0.039}, "ours": {"s": 15.2, "open_s": 7.8, "open_gap": 2.675, "gap": 0.039, "leaves": 2}}
+{"name": "pr2392", "n": 2392, "opt": 378032, "T": 11, "lkh-default": {"s": 53.4, "gap": 0.0}, "lkh-fast": {"s": 13.8, "gap": 0.0}, "ours": {"s": 22.8, "open_s": 8.9, "open_gap": 2.588, "gap": 0.0, "leaves": 4}}
+{"name": "fnl4461", "n": 4461, "opt": 182566, "T": 22, "lkh-default": {"s": 230.4, "gap": 0.0}, "lkh-fast": {"s": 32.3, "gap": 0.003}, "ours": {"s": 40.5, "open_s": 7.8, "open_gap": 1.604, "gap": 0.002, "leaves": 6}}
+{"name": "rl5915", "n": 5915, "opt": 565530, "T": 29, "lkh-fast": {"s": 47.2, "gap": 0.015}, "ours": {"s": 54.0, "open_s": 6.7, "open_gap": 5.729, "gap": 0.005, "leaves": 10}}
+{"name": "xmc10150", "n": 10150, "opt": 28387, "T": 50, "lkh-fast": {"s": 100.4, "gap": 0.025}, "ours": {"s": 111.0, "open_s": 10.9, "open_gap": 3.882, "gap": 0.021, "leaves": 13}}
+{"name": "usa13509", "n": 13509, "opt": 19982859, "T": 67, "lkh-fast": {"s": 174.1, "gap": 0.017}, "ours": {"s": 182.7, "open_s": 11.0, "open_gap": 4.0, "gap": 0.008, "leaves": 21}}
+{"name": "xrb14233", "n": 14233, "opt": 45462, "T": 71, "lkh-fast": {"s": 176.6, "gap": 0.048}, "ours": {"s": 189.6, "open_s": 15.0, "open_gap": 3.698, "gap": 0.009, "leaves": 22}}
+{"name": "d15112", "n": 15112, "opt": 1573084, "T": 75, "lkh-fast": {"s": 229.2, "gap": 0.032}, "ours": {"s": 217.6, "open_s": 8.9, "open_gap": 2.715, "gap": 0.027, "leaves": 24}}
+{"name": "bm33708", "n": 33708, "opt": 959289, "T": 168, "lkh-fast": {"s": 1324.6, "gap": 0.053}, "ours": {"s": 1323.7, "open_s": 27.3, "open_gap": 3.652, "gap": 0.027, "leaves": 50}}
+{"name": "pla33810", "n": 33810, "opt": 66048945, "T": 169, "lkh-fast": {"s": 1164.2, "gap": 0.057}, "ours": {"s": 1288.4, "open_s": 96.5, "open_gap": 6.022, "gap": 0.092, "leaves": 51}}

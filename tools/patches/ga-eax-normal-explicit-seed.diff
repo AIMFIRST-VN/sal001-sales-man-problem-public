@@ -1,0 +1,106 @@
+--- ga-eax-src/GA-EAX-main/GA_EAX_1.0/Normal/env.cpp	2026-10-27 18:29:40.148106607 +0000
++++ ga-eax/env.cpp	2026-10-27 18:30:50.055189615 +0000
+@@ -62,6 +62,11 @@
+     this->InitPop();                       
+   else
+     this->ReadPop( fFileNameInitPop );     
++  if( fFileNameSeed != NULL ){             /* patch: put a given tour (e.g. the record) into the population */
++    FILE* fs = fopen( fFileNameSeed, "r" );
++    if( fs == NULL || fEvaluator->ReadFrom( fs, tCurPop[ 0 ] ) == false ){ printf( "seed read error\n" ); exit( 1 ); }
++    fclose( fs );
++  }
+ 
+   this->fTimeInit = clock();    
+ 
+--- ga-eax-src/GA-EAX-main/GA_EAX_1.0/Normal/env.h	2026-10-27 18:29:40.148106607 +0000
++++ ga-eax/env.h	2026-10-27 18:31:05.741432627 +0000
+@@ -56,6 +56,7 @@
+   TKopt* tKopt;                          /* Local search with the 2-opt neighborhood */
+   char *fFileNameTSP;                    /* File name of an TSP instance */
+   char *fFileNameInitPop;                /* File name of an initial population */
++  char *fFileNameSeed;                   /* patch: seed tour put into the population */
+ 
+   int fNumOfPop;                         /* Number of population members (N_pop in the paper) */
+   int fNumOfKids;                        /* Number of offspring solutions (N_ch in the paper) */
+--- ga-eax-src/GA-EAX-main/GA_EAX_1.0/Normal/evaluator.cpp	2026-10-27 18:29:40.148106607 +0000
++++ ga-eax/evaluator.cpp	2026-10-27 18:30:50.054189599 +0000
+@@ -52,10 +52,13 @@
+ 
+     if( strcmp( word, "NODE_COORD_SECTION" ) == 0 ) 
+       break;
++    if( strcmp( word, "EDGE_WEIGHT_SECTION" ) == 0 )   /* patch: EXPLICIT FULL_MATRIX */
++      break;
+       
+ 
+   }
+-  if( strcmp( word, "NODE_COORD_SECTION" ) != 0 ){
++  int fExplicit = ( strcmp( word, "EDGE_WEIGHT_SECTION" ) == 0 );
++  if( !fExplicit && strcmp( word, "NODE_COORD_SECTION" ) != 0 ){
+     printf( "Error in reading the instance\n" );
+     exit(0);
+   }
+@@ -65,7 +68,7 @@
+   int checkedN[ Ncity ];
+ 
+   int xi, yi; 
+-  for( int i = 0; i < Ncity; ++i ) 
++  for( int i = 0; i < Ncity && !fExplicit; ++i ) 
+   {
+     fscanf( fp, "%d", &n );
+     assert( i+1 == n ); 
+@@ -75,7 +78,8 @@
+     y[ i ] = atof( word );
+   }
+ 
+-  fclose(fp);
++  if( fExplicit )
++    for( int i = 0; i < Ncity; ++i ) x[ i ] = y[ i ] = 0.0;
+   //////////////////////////
+ 
+   fEdgeDis = new int* [ Ncity ];
+@@ -116,7 +120,12 @@
+   ////////////////////////////////////////////////////
+ 
+ 
+-  if( strcmp( type, "EUC_2D" ) == 0  ) {
++  if( fExplicit ) {
++    for( int i = 0; i < Ncity; ++i )
++      for( int j = 0; j < Ncity; ++j )
++        if( fscanf( fp, "%d", &fEdgeDis[ i ][ j ] ) != 1 ){ printf( "matrix read error\n" ); exit( 1 ); }
++  }
++  else if( strcmp( type, "EUC_2D" ) == 0  ) {
+     for( int i = 0; i < Ncity ; ++i )
+     {
+       for( int j = 0; j < Ncity ; ++j )
+@@ -150,6 +159,7 @@
+     printf( "EDGE_WEIGHT_TYPE is not supported\n" );
+     exit( 1 );
+   }
++  fclose( fp );
+ 
+   int ci;
+   int j1 ,j2 ,j3;
+@@ -163,7 +173,7 @@
+     fNearCity[ ci ][ 0 ] = ci;
+     for( j1 = 1; j1 <= fNearNumMax; ++j1 ) 
+     {
+-      min_dis = 100000000;
++      min_dis = 2000000000;
+       for( j2 = 0; j2 < Ncity; ++j2 )
+       { 
+ 	if( fEdgeDis[ ci ][ j2 ] <= min_dis && checkedN[ j2 ] == 0 )
+--- ga-eax-src/GA-EAX-main/GA_EAX_1.0/Normal/main.cpp	2026-10-27 18:29:40.151106653 +0000
++++ ga-eax/main.cpp	2026-10-27 18:31:05.745432689 +0000
+@@ -24,8 +24,11 @@
+   gEnv->fNumOfKids = d;
+   gEnv->fFileNameTSP = argv[5];
+   gEnv->fFileNameInitPop = NULL;
+-  if( argc == 7 )
++  gEnv->fFileNameSeed = NULL;
++  if( argc >= 7 && argv[6][0] != 45 )
+     gEnv->fFileNameInitPop = argv[6];
++  if( argc >= 8 )                          /* patch: argv[7] = seed tour (N value / tour line) */
++    gEnv->fFileNameSeed = argv[7];
+ 
+   gEnv->Define();
+   

@@ -1,0 +1,19 @@
+--- bbprice.c.orig
++++ bbprice.c
+@@ -316,6 +316,16 @@
+     }
+     for (i = 0; i < cuts->cutcount; i++) {
+         cut_pi[i] = exact_dual->cut_pi[i];
++        /* dual feasibility: >= rows need pi >= 0, <= rows pi <= 0 (added, A1) */
++        if ((cuts->cuts[i].sense == 'G' &&
++             BBbigguy_cmp (cut_pi[i], BBbigguy_ZERO) < 0) ||
++            (cuts->cuts[i].sense == 'L' &&
++             BBbigguy_cmp (cut_pi[i], BBbigguy_ZERO) > 0) ||
++            (cuts->cuts[i].sense != 'G' && cuts->cuts[i].sense != 'L')) {
++            fprintf (stderr, "ERROR: dual of row %d (sense %c) has the wrong sign (%.10g)\n",
++                     i, cuts->cuts[i].sense, BBbigguy_bigguytod (cut_pi[i]));
++            rval = 1;  goto CLEANUP;
++        }
+         BBbigguy_addmult (rhs_sum, cut_pi[i], cuts->cuts[i].rhs);
+     }
+ 

@@ -1,0 +1,24 @@
+{"n": 100, "seed": 1, "cfg": "{\"B\":32,\"order\":3}", "best_gap": 15.39, "mean_gap": 16.75, "s": 21.8}
+{"n": 100, "seed": 2, "cfg": "{\"B\":32,\"order\":3}", "best_gap": 11.2, "mean_gap": 12.93, "s": 18.9}
+{"n": 100, "seed": 3, "cfg": "{\"B\":32,\"order\":3}", "best_gap": 9.95, "mean_gap": 12.98, "s": 18.2}
+{"n": 100, "seed": 4, "cfg": "{\"B\":32,\"order\":3}", "best_gap": 10.84, "mean_gap": 14.95, "s": 19.3}
+{"n": 100, "seed": 5, "cfg": "{\"B\":32,\"order\":3}", "best_gap": 12.3, "mean_gap": 17.38, "s": 19.5}
+{"n": 100, "seed": 6, "cfg": "{\"B\":32,\"order\":3}", "best_gap": 10.02, "mean_gap": 11.49, "s": 19.7}
+{"n": 100, "seed": 1, "cfg": "{\"B\":32,\"order\":2,\"multilevel\":true}", "best_gap": 14.9, "mean_gap": 14.9, "s": 42.7}
+{"n": 100, "seed": 2, "cfg": "{\"B\":32,\"order\":2,\"multilevel\":true}", "best_gap": 14.63, "mean_gap": 14.63, "s": 44.0}
+{"n": 100, "seed": 3, "cfg": "{\"B\":32,\"order\":2,\"multilevel\":true}", "best_gap": 10.73, "mean_gap": 10.73, "s": 48.3}
+{"n": 100, "seed": 4, "cfg": "{\"B\":32,\"order\":2,\"multilevel\":true}", "best_gap": 8.87, "mean_gap": 8.87, "s": 42.6}
+{"n": 100, "seed": 5, "cfg": "{\"B\":32,\"order\":2,\"multilevel\":true}", "best_gap": 10.8, "mean_gap": 10.8, "s": 39.9}
+{"n": 100, "seed": 6, "cfg": "{\"B\":32,\"order\":2,\"multilevel\":true}", "best_gap": 7.86, "mean_gap": 7.86, "s": 39.4}
+{"n": 200, "seed": 1, "cfg": "{\"B\":32,\"order\":3}", "best_gap": 13.11, "mean_gap": 14.36, "s": 21.3}
+{"n": 200, "seed": 2, "cfg": "{\"B\":32,\"order\":3}", "best_gap": 12.39, "mean_gap": 15.28, "s": 22.0}
+{"n": 200, "seed": 3, "cfg": "{\"B\":32,\"order\":3}", "best_gap": 13.07, "mean_gap": 15.96, "s": 24.1}
+{"n": 200, "seed": 4, "cfg": "{\"B\":32,\"order\":3}", "best_gap": 12.04, "mean_gap": 13.38, "s": 24.2}
+{"n": 200, "seed": 1, "cfg": "{\"B\":32,\"order\":2,\"multilevel\":true}", "best_gap": 11.63, "mean_gap": 11.63, "s": 50.3}
+{"n": 200, "seed": 2, "cfg": "{\"B\":32,\"order\":2,\"multilevel\":true}", "best_gap": 16.48, "mean_gap": 16.48, "s": 44.9}
+{"n": 200, "seed": 3, "cfg": "{\"B\":32,\"order\":2,\"multilevel\":true}", "best_gap": 16.32, "mean_gap": 16.32, "s": 44.1}
+{"n": 200, "seed": 4, "cfg": "{\"B\":32,\"order\":2,\"multilevel\":true}", "best_gap": 14.0, "mean_gap": 14.0, "s": 43.8}
+{"n": 1000, "seed": 1, "cfg": "{\"B\":8,\"order\":2,\"multilevel\":true}", "best_gap": 13.42, "mean_gap": 13.42, "s": 96.3}
+{"n": 1000, "seed": 2, "cfg": "{\"B\":8,\"order\":2,\"multilevel\":true}", "best_gap": 14.84, "mean_gap": 14.84, "s": 100.1}
+{"n": 2000, "seed": 1, "cfg": "{\"B\":4,\"order\":2,\"multilevel\":true}", "best_gap": 16.91, "mean_gap": 16.91, "s": 199.2}
+GPU_DONE

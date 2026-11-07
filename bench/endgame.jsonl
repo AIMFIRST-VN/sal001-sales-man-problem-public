@@ -1,0 +1,8 @@
+{"phase": "opening", "s": 25.6, "len": 36.3066, "gap": 0.755}
+{"phase": "middle", "round": 1, "W": 904, "s": 76.0, "len": 36.1943, "gap": 0.443}
+{"phase": "middle", "round": 2, "W": 320, "s": 88.0, "len": 36.1322, "gap": 0.271}
+{"phase": "middle", "round": 3, "W": 722, "s": 184.5, "len": 36.1035, "gap": 0.191}
+{"phase": "middle", "round": 5, "W": 1182, "s": 397.8, "len": 36.0906, "gap": 0.155}
+{"phase": "middle", "round": 10, "W": 434, "s": 528.8, "len": 36.0894, "gap": 0.152}
+{"phase": "middle", "round": 15, "W": 460, "s": 715.4, "len": 36.0893, "gap": 0.152}
+{"phase": "end", "rounds": 19, "s": 1143.5, "len": 36.0893, "gap": 0.152}

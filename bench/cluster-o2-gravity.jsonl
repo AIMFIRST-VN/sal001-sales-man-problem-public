@@ -1,0 +1,6 @@
+{"label":"ml-o2-gravity","n":10,"gap":1.39,"ms":578,"opt":"14/25"}
+{"label":"ml-o2-gravity","n":20,"gap":5.34,"ms":695,"opt":"0/12"}
+{"label":"ml-o2-gravity","n":50,"gap":7.35,"ms":2406,"opt":"0/8"}
+{"label":"ml-o2-gravity","n":100,"gap":12.31,"ms":10175,"opt":"0/6"}
+{"label":"ml-o2-gravity","n":200,"gap":14.82,"ms":68603,"opt":"0/4"}
+{"label":"ml-o2-gravity","n":500,"gap":14.33,"ms":639862,"opt":"0/3"}

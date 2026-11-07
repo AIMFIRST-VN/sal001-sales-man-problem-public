@@ -1,0 +1,8 @@
+{"name": "world50k", "variant": "ours", "seed": 2, "T": 250, "len": 99685799, "wall_s": 4700.1}
+{"name": "world50k", "variant": "lkh", "seed": 1, "T": 289, "len": 99680145, "wall_s": 4752.0}
+{"name": "world50k", "variant": "ours", "seed": 1, "T": 250, "len": 99691941, "wall_s": 4764.0}
+{"name": "world50k", "variant": "boruvka", "seed": 2, "T": 289, "len": 99680047, "wall_s": 4763.9}
+{"name": "world50k", "variant": "sierp", "seed": 2, "T": 289, "len": 99678001, "wall_s": 4767.9}
+{"name": "world50k", "variant": "sierp", "seed": 1, "T": 289, "len": 99683719, "wall_s": 4805.1}
+{"name": "world50k", "variant": "boruvka", "seed": 1, "T": 289, "len": 99679746, "wall_s": 4813.3}
+{"name": "world50k", "variant": "lkh", "seed": 2, "T": 289, "len": 99680294, "wall_s": 4824.3}

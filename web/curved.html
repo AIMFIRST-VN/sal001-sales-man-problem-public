@@ -1,0 +1,263 @@
+<title>Curved Salesman</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one instrument panel. The curved sheet fills the left; controls and readouts sit in a narrow rail. */
+:root {
+  --bg: #eef0f2; --panel: #f8f9fa; --fg: #1d242b; --muted: #5d6874; --line: #cfd5db;
+  --flat: #2e6fb5; --curved: #c2410c; --city: #1d242b; --sheet-hi: #dfe7ee; --sheet-lo: #3b5878;
+  --display: "Fraunces", Georgia, serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12171c; --panel: #1a2128; --fg: #e3e8ec; --muted: #94a0ab; --line: #2c353e;
+  --flat: #6aa7ea; --curved: #f08a4b; --city: #f2f4f6; --sheet-hi: #2c3e50; --sheet-lo: #0b1015; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12171c; --panel: #1a2128; --fg: #e3e8ec; --muted: #94a0ab; --line: #2c353e;
+  --flat: #6aa7ea; --curved: #f08a4b; --city: #f2f4f6; --sheet-hi: #2c3e50; --sheet-lo: #0b1015; color-scheme: dark }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px; box-sizing: border-box; }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; max-width: 1280px; margin: 0 auto; min-height: calc(100% - 0px); }
+@media (max-width: 820px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+h1 { font-family: var(--display); font-weight: 650; font-size: 1.6rem; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.lede { color: var(--muted); margin: 4px 0 0; max-width: 62ch; }
+.stage { position: relative; min-height: 420px; height: min(72vh, 760px); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel); }
+#gl { width: 100%; height: 100%; display: block; touch-action: none; }
+.hint { position: absolute; left: 12px; bottom: 10px; font: 12px var(--mono); color: var(--muted); pointer-events: none; }
+.rail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.group { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.label { font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.row { display: flex; flex-direction: column; gap: 4px; }
+.row > div { display: flex; justify-content: space-between; font-size: 13px; }
+.row output { font: 13px var(--mono); font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--curved); }
+select, button { font: 14px var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; }
+button { cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--curved); outline-offset: 2px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg button[aria-pressed=true] { border-color: var(--fg); font-weight: 500; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+td, th { padding: 4px 0; text-align: left; font-weight: 400; }
+th { color: var(--muted); font-size: 12px; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.key { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.verdict { font-size: 13px; margin: 0; }
+header { grid-column: 1 / -1; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Curved Salesman</h1>
+    <p class="lede">Each city is a mass that bends the sheet, like spacetime around a star. The blue tour is the shortest on the flat map; the orange tour is the shortest when travel follows the curved sheet. Drag to orbit, scroll or pinch to zoom.</p>
+  </header>
+  <div class="stage"><canvas id="gl" aria-label="3D sheet curved by the cities, with both tours drawn on it"></canvas><div class="hint">drag to orbit · scroll to zoom</div></div>
+  <aside class="rail">
+    <div class="group">
+      <span class="label">Map</span>
+      <div class="seg" role="group" aria-label="Map type">
+        <button id="m-uniform" aria-pressed="false">Uniform</button>
+        <button id="m-cluster" aria-pressed="true">Clusters</button>
+        <button id="m-ring" aria-pressed="false">Ring + cores</button>
+      </div>
+      <div class="row"><div><label for="n">Cities</label><output id="nOut">120</output></div><input id="n" type="range" min="20" max="300" step="10" value="120"></div>
+      <button id="seed">New random map</button>
+    </div>
+    <div class="group">
+      <span class="label">Curvature</span>
+      <div class="row"><div><label for="k">Mass per city</label><output id="kOut">0.50</output></div><input id="k" type="range" min="0" max="1.5" step="0.05" value="0.5"></div>
+      <div class="row"><div><label for="s">Well width</label><output id="sOut">0.050</output></div><input id="s" type="range" min="0.015" max="0.15" step="0.005" value="0.05"></div>
+      <div class="row"><div><label for="show">Show</label></div>
+        <select id="show"><option value="both">Both tours</option><option value="flat">Flat tour only</option><option value="curved">Curved tour only</option><option value="none">Sheet only</option></select></div>
+    </div>
+    <div class="group">
+      <span class="label">Tour lengths</span>
+      <table>
+        <thead><tr><th></th><th class="num">on flat map</th><th class="num">on sheet</th></tr></thead>
+        <tbody>
+          <tr><td><span class="key" style="background:var(--flat)"></span>Flat-best</td><td class="num" id="ff"></td><td class="num" id="fc"></td></tr>
+          <tr><td><span class="key" style="background:var(--curved)"></span>Curved-best</td><td class="num" id="cf"></td><td class="num" id="cc"></td></tr>
+        </tbody>
+      </table>
+      <p class="verdict" id="verdict"></p>
+      <p class="note">Tours: nearest neighbour plus 2-opt and Or-opt, best of 8 starts. Sheet length is the length of each straight map segment lifted onto the curved sheet.</p>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const st = { kind: 'cluster', n: 120, k: 0.5, s: 0.05, seed: 7, show: 'both' };
+  try { const v = JSON.parse(localStorage.getItem('curved-ui') || 'null'); if (v) Object.assign(st, v); } catch (e) {}
+  const save = () => { try { localStorage.setItem('curved-ui', JSON.stringify(st)); } catch (e) {} };
+
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); }
+  function cities() {
+    const r = rng(st.seed * 7919 + st.n), out = [];
+    const clamp = v => Math.min(0.97, Math.max(0.03, v));
+    if (st.kind === 'uniform') for (let i = 0; i < st.n; i++) out.push([0.05 + 0.9 * r(), 0.05 + 0.9 * r()]);
+    else if (st.kind === 'cluster') {
+      const c = Array.from({ length: Math.max(3, Math.round(st.n / 25)) }, () => [0.15 + 0.7 * r(), 0.15 + 0.7 * r()]);
+      for (let i = 0; i < st.n; i++) { const q = c[Math.floor(r() * c.length)]; out.push([clamp(q[0] + 0.045 * gauss(r)), clamp(q[1] + 0.045 * gauss(r))]); }
+    } else {
+      const cores = [[0.5, 0.5], [0.32, 0.36], [0.66, 0.62]];
+      for (let i = 0; i < st.n; i++) {
+        if (i < st.n * 0.55) { const a = 2 * Math.PI * r(); out.push([clamp(0.5 + 0.38 * Math.cos(a) + 0.01 * gauss(r)), clamp(0.5 + 0.38 * Math.sin(a) + 0.01 * gauss(r))]); }
+        else { const q = cores[i % 3]; out.push([clamp(q[0] + 0.03 * gauss(r)), clamp(q[1] + 0.03 * gauss(r))]); }
+      }
+    }
+    return out;
+  }
+
+  // sheet height: every city is a Gaussian well; the deepest point is scaled to -k
+  const G = 140; let H = null, P = [];
+  function heights() {
+    H = new Float32Array((G + 1) * (G + 1)); const s2 = 2 * st.s * st.s; let min = 0;
+    for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) {
+      const x = i / G, y = j / G; let h = 0;
+      for (const c of P) { const dx = x - c[0], dy = y - c[1], d = dx * dx + dy * dy; if (d < 9 * s2) h -= Math.exp(-d / s2); }
+      H[j * (G + 1) + i] = h; if (h < min) min = h;
+    }
+    const sc = min < 0 ? st.k / -min : 0; for (let i = 0; i < H.length; i++) H[i] *= sc;
+  }
+  function hAt(x, y) {
+    const fx = Math.min(G - 1e-6, Math.max(0, x * G)), fy = Math.min(G - 1e-6, Math.max(0, y * G));
+    const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, w = G + 1;
+    return (1 - u) * (1 - v) * H[j * w + i] + u * (1 - v) * H[j * w + i + 1] + (1 - u) * v * H[(j + 1) * w + i] + u * v * H[(j + 1) * w + i + 1];
+  }
+  const SAMPLES = 16;
+  function sheetDist(a, b) {
+    let L = 0, px = a[0], py = a[1], pz = hAt(px, py);
+    for (let t = 1; t <= SAMPLES; t++) {
+      const x = a[0] + (b[0] - a[0]) * t / SAMPLES, y = a[1] + (b[1] - a[1]) * t / SAMPLES, z = hAt(x, y);
+      L += Math.hypot(x - px, y - py, z - pz); px = x; py = y; pz = z;
+    }
+    return L;
+  }
+
+  function matrix(f) { const n = P.length, D = new Float64Array(n * n); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) D[i * n + j] = D[j * n + i] = f(P[i], P[j]); return D; }
+  const len = (D, n, o) => { let L = 0; for (let i = 0; i < n; i++) L += D[o[i] * n + o[(i + 1) % n]]; return L; };
+  function solve(D) {
+    const n = P.length; let best = null, bl = Infinity;
+    for (let s = 0; s < 8; s++) {
+      const start = Math.floor(s * n / 8), used = new Uint8Array(n), o = [start]; used[start] = 1;
+      for (let k = 1; k < n; k++) { const a = o[k - 1]; let b = -1, bd = Infinity; for (let j = 0; j < n; j++) if (!used[j] && D[a * n + j] < bd) { bd = D[a * n + j]; b = j; } o.push(b); used[b] = 1; }
+      let improved = true;
+      while (improved) {
+        improved = false;
+        for (let i = 0; i < n - 1; i++) for (let j = i + 2; j < n; j++) {                 // 2-opt
+          const a = o[i], b = o[i + 1], c = o[j], d = o[(j + 1) % n]; if (a === d) continue;
+          if (D[a * n + c] + D[b * n + d] < D[a * n + b] + D[c * n + d] - 1e-12) { for (let x = i + 1, y = j; x < y; x++, y--) { const t = o[x]; o[x] = o[y]; o[y] = t; } improved = true; }
+        }
+        for (let seg = 1; seg <= 3; seg++) for (let i = 0; i < n; i++) {                      // Or-opt
+          const pi = (i - 1 + n) % n, ei = (i + seg - 1) % n, ni = (i + seg) % n; if (seg >= n - 2) break;
+          const A = o[pi], B = o[i], C = o[ei], E = o[ni], rem = D[A * n + B] + D[C * n + E] - D[A * n + E];
+          for (let j = 0; j < n; j++) {
+            const inSeg = ((j - i + n) % n) < seg || j === pi; if (inSeg) continue;
+            const X = o[j], Y = o[(j + 1) % n]; if (Y === B) continue;
+            if (D[X * n + B] + D[C * n + Y] - D[X * n + Y] < rem - 1e-12) {
+              const s0 = []; for (let t = 0; t < seg; t++) s0.push(o[(i + t) % n]);
+              const rest = o.filter((_, idx) => ((idx - i + n) % n) >= seg); const at = rest.indexOf(X);
+              o.splice(0, n, ...rest.slice(0, at + 1), ...s0, ...rest.slice(at + 1)); improved = true; break;
+            }
+          }
+        }
+      }
+      const L = len(D, n, o); if (L < bl) { bl = L; best = o.slice(); }
+    }
+    return best;
+  }
+
+  // three.js scene: map square [0,1]^2 -> world x,z in [-1,1]; height up
+  const canvas = $('gl'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 0.01, 50);
+  cam.position.set(0.2, 1.9, 2.2);
+  const ctl = new THREE.OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.target.set(0, -0.15, 0);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.9)); const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.set(1, 3, 2); scene.add(sun);
+  const W = (x, y, z) => new THREE.Vector3(2 * x - 1, z * 1.0 + 0.004, 2 * y - 1);
+  let sheet, flatLine, curvedLine, dots, gridLines;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const col = n => new THREE.Color(css(n));
+
+  function buildSheet() {
+    if (sheet) { scene.remove(sheet); sheet.geometry.dispose(); }
+    if (gridLines) { scene.remove(gridLines); gridLines.geometry.dispose(); }
+    const geo = new THREE.PlaneGeometry(2, 2, G, G); geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position, colors = new Float32Array(pos.count * 3), hi = col('--sheet-hi'), lo = col('--sheet-lo'), c = new THREE.Color();
+    for (let v = 0; v < pos.count; v++) {
+      const x = (pos.getX(v) + 1) / 2, y = (pos.getZ(v) + 1) / 2, h = hAt(x, y); pos.setY(v, h);
+      c.copy(hi).lerp(lo, st.k > 0 ? Math.min(1, -h / st.k) : 0); colors.set([c.r, c.g, c.b], v * 3);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3)); geo.computeVertexNormals();
+    sheet = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); scene.add(sheet);
+    const pts = [], step = G / 20;                         // spacetime grid lines on the sheet
+    for (let k = 0; k <= 20; k++) for (let i = 0; i < G; i++) {
+      const a = k * step / G, b0 = i / G, b1 = (i + 1) / G;
+      pts.push(W(a, b0, hAt(a, b0) + 0.002), W(a, b1, hAt(a, b1) + 0.002), W(b0, a, hAt(b0, a) + 0.002), W(b1, a, hAt(b1, a) + 0.002));
+    }
+    gridLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col('--muted'), transparent: true, opacity: 0.28 }));
+    scene.add(gridLines);
+  }
+  function tourLine(o, cssVar, lift) {
+    const pts = [];
+    for (let k = 0; k <= o.length; k++) {
+      const a = P[o[k % o.length]], b = P[o[(k + 1) % o.length]]; if (k === o.length) break;
+      for (let t = 0; t < SAMPLES; t++) { const x = a[0] + (b[0] - a[0]) * t / SAMPLES, y = a[1] + (b[1] - a[1]) * t / SAMPLES; pts.push(W(x, y, hAt(x, y) + lift)); }
+    }
+    pts.push(pts[0].clone());
+    return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col(cssVar), linewidth: 2 }));
+  }
+  let flatO = [], curvedO = [];
+  function buildTours() {
+    for (const l of [flatLine, curvedLine, dots]) if (l) { scene.remove(l); l.geometry.dispose(); }
+    flatLine = tourLine(flatO, '--flat', 0.008); curvedLine = tourLine(curvedO, '--curved', 0.016);
+    const g = new THREE.SphereGeometry(0.012, 10, 8), m = new THREE.MeshLambertMaterial({ color: col('--city') });
+    dots = new THREE.InstancedMesh(g, m, P.length); const M = new THREE.Matrix4();
+    P.forEach((c, i) => { const v = W(c[0], c[1], hAt(c[0], c[1]) + 0.012); M.makeTranslation(v.x, v.y, v.z); dots.setMatrixAt(i, M); });
+    scene.add(flatLine, curvedLine, dots); applyShow();
+  }
+  function applyShow() { if (flatLine) flatLine.visible = st.show === 'both' || st.show === 'flat'; if (curvedLine) curvedLine.visible = st.show === 'both' || st.show === 'curved'; }
+
+  function compute(newMap) {
+    if (newMap) P = cities();
+    heights();
+    const Df = matrix((a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])), Dc = matrix(sheetDist), n = P.length;
+    if (newMap || !flatO.length) flatO = solve(Df);
+    curvedO = solve(Dc);
+    const f = v => v.toFixed(3);
+    $('ff').textContent = f(len(Df, n, flatO)); $('fc').textContent = f(len(Dc, n, flatO));
+    $('cf').textContent = f(len(Df, n, curvedO)); $('cc').textContent = f(len(Dc, n, curvedO));
+    const lf = len(Df, n, flatO), lcf = len(Df, n, curvedO), key = o => { const s = new Set(); o.forEach((a, i) => { const b = o[(i + 1) % n]; s.add(a < b ? a + '-' + b : b + '-' + a); }); return s; };
+    const A = key(flatO), B = key(curvedO); let diff = 0; A.forEach(e => { if (!B.has(e)) diff++; });
+    $('verdict').textContent = st.k === 0 ? 'No curvature: both tours are the same problem.'
+      : `The curved-best tour differs in ${diff} of ${n} edges and is ${(100 * (lcf / lf - 1)).toFixed(2)}% ${lcf >= lf ? 'longer' : 'shorter'} on the real, flat map.`;
+    buildSheet(); buildTours();
+  }
+
+  function resize() { const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(canvas);
+  (function loop() { ctl.update(); renderer.render(scene, cam); requestAnimationFrame(loop); })();
+
+  const kinds = ['uniform', 'cluster', 'ring'];
+  const sync = () => { kinds.forEach(k => $('m-' + k).setAttribute('aria-pressed', String(st.kind === k))); $('n').value = st.n; $('nOut').textContent = st.n; $('k').value = st.k; $('kOut').textContent = (+st.k).toFixed(2); $('s').value = st.s; $('sOut').textContent = (+st.s).toFixed(3); $('show').value = st.show; };
+  kinds.forEach(k => $('m-' + k).addEventListener('click', () => { st.kind = k; sync(); save(); compute(true); }));
+  $('n').addEventListener('input', e => { $('nOut').textContent = e.target.value; });
+  $('n').addEventListener('change', e => { st.n = +e.target.value; save(); compute(true); });
+  $('seed').addEventListener('click', () => { st.seed = Math.floor(Math.random() * 1e6); save(); compute(true); });
+  $('k').addEventListener('input', e => { $('kOut').textContent = (+e.target.value).toFixed(2); });
+  $('k').addEventListener('change', e => { st.k = +e.target.value; save(); compute(false); });
+  $('s').addEventListener('input', e => { $('sOut').textContent = (+e.target.value).toFixed(3); });
+  $('s').addEventListener('change', e => { st.s = +e.target.value; save(); compute(false); });
+  $('show').addEventListener('change', e => { st.show = e.target.value; save(); applyShow(); });
+  const recolor = () => { if (P.length) { buildSheet(); buildTours(); } };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+  new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  sync(); resize(); compute(true);
+})();
+</script>

@@ -1,0 +1,2 @@
+{"name": "world50k", "n": 50000, "T": 250, "open_s": 39.1, "open_gap": 2.398, "search_wall_s": 4353.2, "ours": [0.0144], "lkh": [0.0], "ours_mean": 0.0144, "lkh_mean": 0.0, "ours_wins": 0}
+{"name": "ch71009", "n": 71009, "T": 355, "open_s": 20.8, "open_gap": 2.927, "search_wall_s": 12244.7, "ours": [0.0761], "lkh": [0.0711], "ours_mean": 0.0761, "lkh_mean": 0.0711, "ours_wins": 0}

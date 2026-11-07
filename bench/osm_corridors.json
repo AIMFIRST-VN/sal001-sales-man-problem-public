@@ -1,0 +1,68 @@
+{
+ "Bangladesh": {
+  "road_segments": 179840,
+  "river_segments": 416114,
+  "record": {
+   "edges": 16445,
+   "cross_river": 0.20711462450592885,
+   "near_road_1km": 0.15104895104895105
+  },
+  "contested_share_crossing": 0.0534,
+  "contested_share_near_road": 0.0866,
+  "contested_share_elsewhere": 0.0623,
+  "contested_share_all": 0.0639,
+  "contested_cross_river": 0.1731684110371075,
+  "settled_cross_river": 0.20943224632973886,
+  "contested_near_road": 0.20456707897240722,
+  "settled_near_road": 0.1473950889957126,
+  "alternative": {
+   "edges": 1059,
+   "cross_river": 0.16619452313503305,
+   "near_road_1km": 0.2077431539187913
+  }
+ },
+ "Sri Lanka": {
+  "road_segments": 327843,
+  "river_segments": 141287,
+  "record": {
+   "edges": 8928,
+   "cross_river": 0.11525537634408602,
+   "near_road_1km": 0.45698924731182794
+  },
+  "contested_share_crossing": 0.0564,
+  "contested_share_near_road": 0.0718,
+  "contested_share_elsewhere": 0.0857,
+  "contested_share_all": 0.0775,
+  "contested_cross_river": 0.0838150289017341,
+  "settled_cross_river": 0.11789703739679457,
+  "contested_near_road": 0.4234104046242775,
+  "settled_near_road": 0.4598105876639145,
+  "alternative": {
+   "edges": 692,
+   "cross_river": 0.09393063583815028,
+   "near_road_1km": 0.430635838150289
+  }
+ },
+ "Tamil Nadu": {
+  "road_segments": 773862,
+  "river_segments": 300841,
+  "record": {
+   "edges": 2354,
+   "cross_river": 0.27655055225148684,
+   "near_road_1km": 0.4078164825828377
+  },
+  "contested_share_crossing": 0.0031,
+  "contested_share_near_road": 0.0198,
+  "contested_share_elsewhere": 0.0448,
+  "contested_share_all": 0.0276,
+  "contested_cross_river": 0.03076923076923077,
+  "settled_cross_river": 0.2835299257317606,
+  "contested_near_road": 0.2923076923076923,
+  "settled_near_road": 0.4110965487112276,
+  "alternative": {
+   "edges": 64,
+   "cross_river": 0.015625,
+   "near_road_1km": 0.296875
+  }
+ }
+}

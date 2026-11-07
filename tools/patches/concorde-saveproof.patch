@@ -1,0 +1,86 @@
+--- TSP/concorde.c.orig	2026-10-30 08:17:20.241597663 +0700
++++ TSP/concorde.c	2026-10-30 09:32:28.848948959 +0700
+@@ -490,6 +490,10 @@
+         if (CCbigguy_cmp (lp->exact_lowerbound, bupper) > 0) {
+             upbound = lp->upperbound;
+             bbcount = 1;
++            if (save_proof) {        /* proof: the start node is a leaf (work unit pruned at once) */
++                rval = CCtsp_write_probleaf_id (lp);
++                CCcheck_rval (rval, "CCtsp_write_probleaf_id failed");
++            }
+             if (!dfs_branching && !bfs_branching) {
+                 printf ("Optimal Solution: %.2f\n", upbound);
+                 printf ("Number of bbnodes: %d\n", bbcount);
+@@ -511,7 +515,8 @@
+             goto DONE;
+         }
+ 
+-        if (dat.ndepot == 0 && eliminate_edges) {
++        /* proof: no elimination at a work unit's start node (id != 0); a checker only replays the root's */
++        if (dat.ndepot == 0 && eliminate_edges && !(save_proof && lp->id != 0)) {
+             rval = CCtsp_eliminate_variables (lp, eliminate_sparse, silent);
+             CCcheck_rval (rval, "CCtsp_eliminate_variables failed");
+         }
+@@ -1009,7 +1014,7 @@
+ 
+     /* remaining: aAbcGHjlLpQWY */
+ 
+-    while ((c = CCutil_bix_getopt (ac, av, "BC:dD:e:E:fF:g:hiIJ:k:K:mM:n:N:o:P:qr:R:s:S:t:T:u:UvVwX:xyz:Z:", &boptind, &boptarg)) != EOF)
++    while ((c = CCutil_bix_getopt (ac, av, "BC:dD:e:E:fF:g:hiIJ:k:K:mM:n:N:o:P:qr:R:s:S:t:T:u:UvVwX:xYyz:Z:", &boptind, &boptarg)) != EOF)
+         switch (c) {
+         case 'B':
+             bfs_branching = 0;
+@@ -1073,6 +1078,9 @@
+         case 'P':
+             poolfname = boptarg;
+             break;
++        case 'Y':
++            save_proof = 1;
++            break;
+         case 'q':
+             dontcutroot = 1;
+             break;
+@@ -1218,6 +1226,7 @@
+     fprintf (stderr, "   -n s  problem location (just a name or host:name, not a file name)\n");
+     fprintf (stderr, "   -o f  output file name (for optimal tour)\n");
+     fprintf (stderr, "   -P f  cutpool file\n");
++    fprintf (stderr, "   -Y    save proof: keep root and leaf LP files (exact duals)\n");
+     fprintf (stderr, "   -q    do not cut the root lp\n");
+     fprintf (stderr, "   -r #  use #x# grid for random points, no dups if #<0\n");
+     fprintf (stderr, "   -R f  restart file\n");
+--- TSP/branch.c.orig	2026-10-30 08:21:02.845276587 +0700
++++ TSP/branch.c	2026-10-30 08:21:02.891318845 +0700
+@@ -3736,6 +3736,10 @@
+                 fflush (stdout);
+             }
+             *prune = 1;
++            rval = CCtsp_write_probleaf_id (lp);   /* proof: keep the leaf */
++            if (rval) {
++                fprintf (stderr, "CCtsp_write_probleaf_id failed\n");
++            }
+             goto CLEANUP;
+         } else {
+             printf ("exact pricing could not prune search - need to branch\n");
+@@ -3767,6 +3771,11 @@
+                 fflush (stdout);
+             }
+             *foundtour = 1;
++            rval = CCtsp_write_probleaf_id (lp);   /* proof: keep the leaf */
++            if (rval) {
++                fprintf (stderr, "CCtsp_write_probleaf_id failed\n");
++                goto CLEANUP;
++            }
+             if (tval < *upperbound) {
+                 *upperbound = tval;
+                 if (besttour) {
+--- TSP/bcontrol.c.orig	2026-10-30 08:21:02.851911181 +0700
++++ TSP/bcontrol.c	2026-10-30 08:21:02.892032945 +0700
+@@ -2225,7 +2225,7 @@
+     fflush (stdout);
+     delete_bbnode (&info->bblist, bbnode);
+     info->changed = 1;
+-    if (info->save_proof == 0 || id != 0) { /* don't delete the root */
++    if (info->save_proof == 0) { /* the leaf file now holds the proof */
+         rval = CCtsp_prob_file_delete (info->probloc, id);
+         if (rval) return rval;
+     }

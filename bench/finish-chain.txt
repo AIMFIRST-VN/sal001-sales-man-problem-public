@@ -1,0 +1,6 @@
+chain + none                   n=20: 3.84% 0ms   n=50: 7.77% 0ms   n=100: 9.19% 0ms   n=200: 15.41% 0ms
+chain + 2-opt                  n=20: 1.98% 1ms   n=50: 3.64% 2ms   n=100: 4.36% 8ms   n=200: 8.84% 44ms
+chain + or-opt                 n=20: 0.44% 4ms   n=50: 1.03% 17ms   n=100: 1.73% 71ms   n=200: 4.59% 435ms
+chain + tablebase              n=20: 0.97% 19ms   n=50: 1.90% 13ms   n=100: 3.75% 33ms   n=200: 9.07% 59ms
+chain + 2-opt+tablebase        n=20: 0.97% 9ms   n=50: 1.14% 14ms   n=100: 3.05% 47ms   n=200: 7.34% 98ms
+chain + or-opt+tablebase       n=20: 0.31% 8ms   n=50: 0.95% 26ms   n=100: 1.66% 88ms   n=200: 4.51% 462ms

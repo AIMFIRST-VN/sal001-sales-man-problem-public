@@ -1,0 +1,6 @@
+{"label":"ml-o2-kmeans","n":10,"gap":1.39,"ms":562,"opt":"14/25"}
+{"label":"ml-o2-kmeans","n":20,"gap":3.84,"ms":681,"opt":"1/12"}
+{"label":"ml-o2-kmeans","n":50,"gap":7.77,"ms":2427,"opt":"0/8"}
+{"label":"ml-o2-kmeans","n":100,"gap":9.19,"ms":9889,"opt":"0/6"}
+{"label":"ml-o2-kmeans","n":200,"gap":15.41,"ms":67909,"opt":"0/4"}
+{"label":"ml-o2-kmeans","n":500,"gap":13.73,"ms":639128,"opt":"0/3"}

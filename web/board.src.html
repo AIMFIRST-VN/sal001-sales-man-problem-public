@@ -1,0 +1,247 @@
+<title>TSP Proof Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a game board — block picker rail, the map as the playing field, a score panel beside it */
+:root {
+  --bg: #eef1ee; --panel: #fbfcfb; --ink: #17201b; --muted: #5b6760; --line: #d3dad5;
+  --edge: #9aa59f; --settled: #1f9a55; --disputed: #e46a12; --altedge: #e46a12; --fixed: #3c5bd6;
+  --chip: #e2e8e3;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1512; --panel: #161e1a; --ink: #e5ece7; --muted: #94a39a; --line: #2a3530;
+  --edge: #4d5a53; --settled: #3cc977; --disputed: #ff8a33; --altedge: #ff8a33; --fixed: #7d98ff; --chip: #212b26; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1512; --panel: #161e1a; --ink: #e5ece7; --muted: #94a39a; --line: #2a3530;
+  --edge: #4d5a53; --settled: #3cc977; --disputed: #ff8a33; --altedge: #ff8a33; --fixed: #7d98ff; --chip: #212b26; color-scheme: dark }
+* { box-sizing: border-box }
+html, body { height: 100% }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px }
+.wrap { max-width: 1280px; margin: 0 auto; display: grid; gap: 14px }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px }
+h1 { font-family: var(--display); font-weight: 700; font-size: 1.7rem; letter-spacing: .02em; margin: 0; text-wrap: balance }
+.sub { color: var(--muted); margin: 0; max-width: 70ch }
+.rail { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin }
+.tile { flex: 0 0 auto; min-width: 150px; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 10px; padding: 9px 12px; cursor: pointer; font: inherit; display: grid; gap: 4px }
+.tile:focus-visible, button:focus-visible { outline: 2px solid var(--fixed); outline-offset: 2px }
+.tile[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
+.tile .nm { font-family: var(--display); font-weight: 600; font-size: .95rem }
+.bar { height: 6px; border-radius: 3px; background: var(--disputed); overflow: hidden }
+.bar i { display: block; height: 100%; background: var(--settled) }
+.tile .pct { font-family: var(--mono); font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr) } }
+.field { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; max-width: 100%; touch-action: none }
+canvas { display: block; width: 100%; height: 100%; cursor: grab }
+canvas.drag { cursor: grabbing }
+.hud { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap }
+.hud button { font: 600 .8rem var(--display); letter-spacing: .04em; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 10px; cursor: pointer }
+.hud button:hover { border-color: var(--ink) }
+.score { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 12px }
+.score h2 { font-family: var(--display); font-size: 1.15rem; margin: 0 }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0 }
+.kv dt { color: var(--muted) } .kv dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right }
+.legend { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: .9rem }
+.legend li { display: flex; gap: 8px; align-items: center }
+.sw { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto }
+.sw.line { width: 18px; height: 0; border-radius: 0; border-top: 2px dashed var(--altedge) }
+.sw.rec { width: 18px; height: 0; border-radius: 0; border-top: 2px solid var(--edge) }
+.pill { display: inline-block; font: 600 .72rem var(--display); letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--muted) }
+.note { color: var(--muted); font-size: .85rem; margin: 0 }
+.note a, .board a { color: inherit }
+.tile.proven .bar { background: var(--settled) }
+.tile.proven .pct { color: var(--settled); font-weight: 700 }
+.pill.proven { background: var(--settled); color: var(--panel) }
+.pill.running { background: var(--chip); color: var(--ink) }
+.board h3 { font-family: var(--display); font-size: 1rem; margin: 0 0 6px }
+.board ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: .9rem; counter-reset: r }
+.board li { display: grid; grid-template-columns: 2ch 1fr auto; gap: 8px; counter-increment: r }
+.board li::before { content: counter(r); color: var(--muted); font-family: var(--mono); font-size: .8rem; text-align: right }
+.board .id, .board .c { font-family: var(--mono); font-variant-numeric: tabular-nums }
+.board .c { text-align: right }
+.live { font-family: var(--mono); font-size: .75rem; color: var(--muted) }
+@media (max-width: 520px) {
+  body { font-size: 14px; padding-block: 10px }
+  h1 { font-size: 1.35rem }
+  .tile { min-width: 128px; padding: 7px 10px }
+  .field { aspect-ratio: 1 / 1 }
+  .hud button { padding: 8px 10px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>TSP Proof Board</h1>
+    <span class="live" id="live"></span>
+    <p class="sub">Eight hotspot blocks of the 1,904,711-city World TSP, boundary fixed to the record. Green cities are settled: every record-length tour we found connects them the same way. Orange cities are disputed: an equally long tour connects them differently.</p>
+  </header>
+  <nav class="rail" id="rail" aria-label="Blocks"></nav>
+  <div class="main">
+    <div class="field" id="field">
+      <canvas id="cv" aria-label="Map of the selected block"></canvas>
+      <div class="hud">
+        <button id="next" type="button">Next disputed spot</button>
+        <button id="fit" type="button">Whole block</button>
+      </div>
+    </div>
+    <aside class="score" aria-live="polite">
+      <div><span class="pill" id="status">Concorde proof pending</span></div>
+      <h2 id="bname"></h2>
+      <dl class="kv" id="kv"></dl>
+      <ul class="legend">
+        <li><span class="sw" style="background:var(--settled)"></span>Settled city</li>
+        <li><span class="sw" style="background:var(--disputed)"></span>Disputed city</li>
+        <li><span class="sw rec"></span>Record tour</li>
+        <li><span class="sw line"></span>Equally long alternative edge</li>
+        <li><span class="sw" style="background:var(--fixed)"></span>Boundary city (fixed outside path)</li>
+      </ul>
+      <p class="note">Coverage: fresh LKH and noise runs plus record-free GA-EAX per block, Oct 2026. No run found a shorter tour in any block. Drag to pan, scroll or pinch to zoom.</p>
+      <section class="board" id="board" hidden>
+        <h3>Top workers</h3>
+        <ol id="leaders"></ol>
+        <p class="note" id="lnote"></p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const COVER = { sl_tn: [64, 6], bd: [60, 0], my: [60, 60], tw: [60, 23], jv: [60, 27], ht: [60, 1], vn: [60, 60], gt: [60, 5] };
+const B = JSON.parse(document.getElementById('data').textContent);
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), field = document.getElementById('field');
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let cur, view = { s: 1, x: 0, y: 0 }, spots = [], spotI = -1;
+
+const proven = b => !!(b.proof && b.proof.status === 'proven');
+const PILL = { proven: 'Proven optimal', running: 'Concorde proof running', mismatch: 'Proof found, length differs: checking', pending: 'Concorde proof pending' };
+
+function prep(b) {
+  if (!b.xy) {
+    const lat0 = b.lat.reduce((a, c) => a + c, 0) / b.n, k = Math.cos(lat0 * Math.PI / 180);
+    b.xy = b.lat.map((la, i) => [b.lon[i] * k, -la]);
+    b.isFix = new Uint8Array(b.n); b.fixSet = new Set();
+    b.fixed.forEach(([a, c]) => { b.isFix[a] = b.isFix[c] = 1; b.fixSet.add(Math.min(a, c) + ',' + Math.max(a, c)); });
+    const xs = b.xy.map(p => p[0]), ys = b.xy.map(p => p[1]);
+    b.box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; b.dirty = 1;
+  }
+  if (!b.dirty) return; b.dirty = 0;
+  b.isOpen = new Uint8Array(b.n); b.open.forEach(i => b.isOpen[i] = 1);
+  // disputed spots: grid cells with the most disputed cities, for the "next spot" tour
+  const cell = Math.max(b.box[2] - b.box[0], b.box[3] - b.box[1]) / 14, g = new Map();
+  b.open.forEach(i => { const key = Math.floor(b.xy[i][0] / cell) + ':' + Math.floor(b.xy[i][1] / cell);
+    const e = g.get(key) || { n: 0, x: 0, y: 0 }; e.n++; e.x += b.xy[i][0]; e.y += b.xy[i][1]; g.set(key, e); });
+  b.spots = [...g.values()].sort((a, c) => c.n - a.n).map(e => [e.x / e.n, e.y / e.n, e.n]);
+}
+
+function size() { const r = field.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; }
+function fit() {
+  const [x0, y0, x1, y1] = cur.box, W = cv.width, H = cv.height;
+  view.s = 0.92 * Math.min(W / (x1 - x0), H / (y1 - y0)); view.x = W / 2 - view.s * (x0 + x1) / 2; view.y = H / 2 - view.s * (y0 + y1) / 2; draw();
+}
+function draw() {
+  const W = cv.width, H = cv.height, d = devicePixelRatio || 1, b = cur, P = b.xy, s = view.s;
+  const X = i => view.x + s * P[i][0], Y = i => view.y + s * P[i][1];
+  ctx.fillStyle = css('--panel'); ctx.fillRect(0, 0, W, H);
+  ctx.lineWidth = Math.max(0.6 * d, Math.min(2 * d, s * 0.004)); ctx.strokeStyle = css('--edge'); ctx.beginPath();
+  const o = b.order, pv = proven(b);                                  // order: the tour once a shorter one replaced the record
+  for (let k = 0; k < b.n; k++) { const i = o ? o[k] : k, j = o ? o[(k + 1) % b.n] : (k + 1) % b.n;
+    if (b.fixSet.has(Math.min(i, j) + ',' + Math.max(i, j))) continue; ctx.moveTo(X(i), Y(i)); ctx.lineTo(X(j), Y(j)); }
+  ctx.stroke();
+  if (!pv) { ctx.strokeStyle = css('--altedge'); ctx.lineWidth = Math.max(1.2 * d, ctx.lineWidth * 1.4); ctx.setLineDash([4 * d, 3 * d]); ctx.beginPath();
+    b.alt.forEach(([a, c]) => { ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(c), Y(c)); }); ctx.stroke(); ctx.setLineDash([]); }
+  const r = Math.max(1.2 * d, Math.min(4 * d, s * 0.006));
+  const dot = (col, test, rr) => { ctx.fillStyle = col; ctx.beginPath(); for (let i = 0; i < b.n; i++) if (test(i)) { const x = X(i), y = Y(i);
+      if (x < -9 || y < -9 || x > W + 9 || y > H + 9) continue; ctx.moveTo(x + rr, y); ctx.arc(x, y, rr, 0, 7); } ctx.fill(); };
+  dot(css('--settled'), i => (pv || !b.isOpen[i]) && !b.isFix[i], r);               // proven: the whole block is settled
+  if (!pv) dot(css('--disputed'), i => b.isOpen[i] && !b.isFix[i], r * 1.6);
+  dot(css('--fixed'), i => b.isFix[i], r * 1.8);
+}
+
+function select(b) {
+  cur = b; prep(b); spotI = -1;
+  document.querySelectorAll('.tile').forEach(t => t.setAttribute('aria-pressed', t.dataset.id === b.id));
+  try { localStorage.setItem('board-block', b.id); } catch (e) {}
+  info(b); fit();
+}
+function info(b) {
+  const st = (b.proof && b.proof.status) || 'pending', pill = document.getElementById('status');
+  pill.textContent = PILL[st] || PILL.pending; pill.className = 'pill ' + st;
+  document.getElementById('bname').textContent = b.name;
+  const [runs, ties] = b.live ? [b.runs, b.ties] : COVER[b.id], set = b.n - b.open.length, km = m => (m / 1000).toLocaleString('en', { maximumFractionDigits: 3 }) + ' km';
+  const rows = [['Cities', b.n.toLocaleString('en')], ['Settled', proven(b) ? '100% (proven)' : (100 * set / b.n).toFixed(1) + '%'],
+    [proven(b) ? 'Cities with optimal alternatives' : 'Disputed cities', b.open.length.toLocaleString('en')],
+    ['Alternative edges', b.alt.length.toLocaleString('en')], ['Fixed outside paths', b.fixed.length], ['Record inside block', km(b.record_m)],
+    ...(b.proof && b.proof.opt_m ? [[proven(b) ? 'Proven optimum' : 'Optimum in proof file', km(b.proof.opt_m)]] : []), ...(b.proof && b.proof.lower_m && !proven(b) ? [['Lower bound', km(b.proof.lower_m)]] : []),
+    ['Fresh runs', runs], ['Fresh runs tying record', ties], ['Shorter tours found', b.better || 0]];
+  document.getElementById('kv').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+}
+
+const rail = document.getElementById('rail');
+function tile(b, t) {
+  const pv = proven(b), p = pv ? 100 : 100 * (b.n - b.open.length) / b.n; t.classList.toggle('proven', pv);
+  t.innerHTML = `<span class="nm">${b.name}</span><span class="bar"><i style="width:${p.toFixed(1)}%"></i></span><span class="pct">${pv ? 'proven optimal' : p.toFixed(1) + '% settled'} · ${b.n.toLocaleString('en')}</span>`;
+}
+B.forEach(b => {
+  const t = document.createElement('button'); t.className = 'tile'; t.type = 'button'; t.dataset.id = b.id;
+  tile(b, t); t.onclick = () => select(b); rail.appendChild(t);
+});
+
+// live: every 30 s the changing numbers, proof status and the leaderboard from /api/board (no coordinates)
+function leaders(d) {
+  const ol = document.getElementById('leaders'); ol.textContent = '';
+  d.leaders.forEach(w => { const li = document.createElement('li'), a = document.createElement('a'), c = document.createElement('span');
+    a.className = 'id'; a.href = '/api/ledger?worker=' + encodeURIComponent(w.worker); a.title = w.worker; a.textContent = w.id;
+    c.className = 'c'; c.textContent = w.coins.toLocaleString('en') + ' coins'; li.append(a, c); ol.append(li); });
+  document.getElementById('lnote').innerHTML = (d.leaders.length ? '' : 'No coins paid yet. ') +
+    `${d.workers} worker${d.workers === 1 ? '' : 's'} · <a href="/api/chain">ledger check</a> · ids are sha256 of each worker's secret`;
+  document.getElementById('board').hidden = false;
+}
+function refresh() {
+  if (document.hidden) return;
+  fetch('/api/board', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
+    d.units.forEach(x => { const b = B.find(y => y.id === x.id); if (!b || b.n !== x.n) return;
+      Object.assign(b, x); b.dirty = 1; const t = rail.querySelector(`[data-id="${b.id}"]`); if (t) tile(b, t); });
+    leaders(d); if (cur) { prep(cur); info(cur); draw(); }
+    document.getElementById('live').textContent = 'live · ' + new Date(d.t * 1000).toLocaleTimeString();
+  }).catch(() => { document.getElementById('live').textContent = 'snapshot (no live server)'; });
+}
+setInterval(refresh, 30000); document.addEventListener('visibilitychange', refresh);
+
+document.getElementById('fit').onclick = fit;
+document.getElementById('next').onclick = () => {
+  const sp = cur.spots; if (!sp.length) return; spotI = (spotI + 1) % sp.length;
+  const [x, y] = sp[spotI], span = Math.max(cur.box[2] - cur.box[0], cur.box[3] - cur.box[1]) / 12;
+  view.s = Math.min(cv.width, cv.height) / span; view.x = cv.width / 2 - view.s * x; view.y = cv.height / 2 - view.s * y; draw();
+};
+
+// pan and zoom: mouse, wheel, touch (one finger pans, two pinch)
+const pts = new Map(); let last = null;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]); cv.classList.add('drag'); });
+cv.addEventListener('pointerup', e => { pts.delete(e.pointerId); last = null; if (!pts.size) cv.classList.remove('drag'); });
+cv.addEventListener('pointercancel', e => { pts.delete(e.pointerId); last = null; });
+cv.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return; const d = devicePixelRatio || 1;
+  const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]);
+  if (pts.size === 1) { view.x += (e.offsetX - prev[0]) * d; view.y += (e.offsetY - prev[1]) * d; draw(); return; }
+  const [a, c] = [...pts.values()], dist = Math.hypot(a[0] - c[0], a[1] - c[1]), mx = (a[0] + c[0]) / 2 * d, my = (a[1] + c[1]) / 2 * d;
+  if (last) zoomAt(mx, my, dist / last); last = dist;
+});
+function zoomAt(mx, my, f) { view.x = mx - f * (mx - view.x); view.y = my - f * (my - view.y); view.s *= f; draw(); }
+cv.addEventListener('wheel', e => { e.preventDefault(); const d = devicePixelRatio || 1; zoomAt(e.offsetX * d, e.offsetY * d, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+new ResizeObserver(() => { if (cur) { size(); fit(); } }).observe(field);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => cur && draw());
+new MutationObserver(() => cur && draw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+size();
+let start = B[0]; try { const id = localStorage.getItem('board-block'); start = B.find(b => b.id === id) || B[0]; } catch (e) {}
+select(start); refresh();
+</script>

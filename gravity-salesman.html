@@ -1,0 +1,1832 @@
+<title>Gravity Salesman</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an engineering test bench. Square plan view of the table beside a narrow control column, side elevation underneath, findings below. */
+:root {
+  --paper: #eef2f1;
+  --sheet: #f8faf9;
+  --ink: #1b272b;
+  --muted: #5d6d72;
+  --grid: #d9e2e0;
+  --steel: #2f5a6e;
+  --brass: #a8701a;
+  --ref: #4f8a5b;
+  --pin: #9a3b2c;
+  --line: #c9d4d2;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Public Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12191b; --sheet: #182124; --ink: #e3ebe9; --muted: #93a4a8; --grid: #223034;
+    --steel: #7fb4cc; --brass: #e0a548; --ref: #7fc28c; --pin: #e2806e; --line: #2c3b3f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12191b; --sheet: #182124; --ink: #e3ebe9; --muted: #93a4a8; --grid: #223034;
+  --steel: #7fb4cc; --brass: #e0a548; --ref: #7fc28c; --pin: #e2806e; --line: #2c3b3f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 40px; }
+header { display: grid; gap: 8px; max-width: 760px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-stretch: 78%; font-weight: 800; font-size: clamp(34px, 6vw, 56px); line-height: 1; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-family: var(--display); font-stretch: 85%; font-weight: 700; font-size: 24px; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-stretch: 90%; font-weight: 700; font-size: 17px; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { font-size: 17px; color: var(--muted); }
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.stage { display: grid; gap: 10px; min-width: 0; }
+.plan, .elev { width: 100%; display: block; background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; }
+.plan { aspect-ratio: 1; max-width: 100%; }
+.elev { height: 120px; }
+.caption { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 0; border-top: 3px solid var(--steel); }
+.sw.ref { border-top: 2px dashed var(--ref); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--brass); }
+.tri { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--pin); }
+.panel { display: grid; gap: 18px; background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; padding: 16px; }
+.field { display: grid; gap: 6px; }
+.field label, .field .lbl { font-family: var(--mono); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+.field output { font-family: var(--mono); color: var(--ink); letter-spacing: 0; text-transform: none; }
+select, input[type="range"] { width: 100%; font: inherit; accent-color: var(--steel); }
+select { padding: 6px 8px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 3px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.check input { accent-color: var(--steel); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: 600 14px var(--body); padding: 8px 14px; border-radius: 3px; border: 1px solid var(--steel); background: var(--steel); color: var(--sheet); cursor: pointer; }
+button.ghost { background: transparent; color: var(--steel); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.readout { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; border-top: 1px solid var(--line); padding-top: 14px; }
+.readout dt { color: var(--muted); }
+.readout dd { margin: 0; text-align: right; }
+.status { font-size: 13px; color: var(--muted); min-height: 2.6em; }
+.gap-good { color: var(--ref); }
+.findings { display: grid; gap: 28px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
+.card { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th { font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+td.num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+.bar { position: relative; height: 8px; background: var(--grid); border-radius: 1px; min-width: 60px; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--steel); border-radius: 1px; }
+.bar.alt i { background: var(--brass); }
+.note { font-size: 13px; color: var(--muted); }
+.maps td:first-child { font-weight: 600; white-space: nowrap; }
+.analog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.analog .card p { font-size: 14px; }
+.verdict { font-family: var(--mono); font-size: 12px; color: var(--pin); }
+@media (max-width: 860px) {
+  .bench { grid-template-columns: minmax(0, 1fr); }
+  .grid2, .analog { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Analog computing · equal-weight salesman</div>
+    <h1>Gravity Salesman</h1>
+    <p class="lede">A chain lies on a table with a hole at every city. An equal weight hangs through each hole on a string, and the string ends in a ring that slides along the chain. A counterweight keeps the chain taut. As the counterweight is lowered, the chain opens from the Varignon point and settles into a route through every hole. Gravity minimizes <span style="font-family:var(--mono)">E = T·L + mg·Σd</span>, and once every ring has reached its hole, all that remains is <span style="font-family:var(--mono)">T·L</span>: the tour length.</p>
+  </header>
+
+  <section class="bench" aria-label="Simulation">
+    <div class="stage">
+      <canvas class="plan" id="plan" aria-label="Plan view of the table, chain and city holes"></canvas>
+      <canvas class="elev" id="elev" aria-label="Side elevation: hanging weights and counterweight"></canvas>
+      <div class="caption">
+        <span class="key"><span class="sw"></span>chain</span>
+        <span class="key"><span class="sw ref"></span>best known route</span>
+        <span class="key"><span class="dot"></span>weight reached its hole</span>
+        <span class="key"><span class="tri"></span>fixed mount</span>
+        <span>side view: weights drop as their rings reach the holes</span>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="field">
+        <label for="n">Cities <output id="nOut">12</output></label>
+        <input type="range" id="n" min="5" max="60" value="12">
+      </div>
+      <div class="field">
+        <label for="order">Model order</label>
+        <select id="order">
+          <option value="1">1st: linear springs, fixed ties</option>
+          <option value="2">2nd: linear springs, sliding rings</option>
+          <option value="3" selected>3rd: gravity cable, large displacement</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="bc">Boundary conditions</label>
+        <select id="bc">
+          <option value="loop" selected>Closed chain, free joints (tour)</option>
+          <option value="depot">Fixed mount on city A (depot)</option>
+          <option value="path">Chain anchored at A and B (path)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="joint">Joints</label>
+        <select id="joint">
+          <option value="free" selected>Free rotation (pins)</option>
+          <option value="fade">Rotational stiffness, relaxes while cooling</option>
+          <option value="stiff">Rotational stiffness, permanent</option>
+        </select>
+      </div>
+      <div class="field" id="eiField" hidden>
+        <label for="ei">Stiffness EI <output id="eiOut">2e-5</output></label>
+        <input type="range" id="ei" min="1" max="20" value="2">
+      </div>
+      <label class="check"><input type="checkbox" id="multi"> Solve sub-trusses first (clusters)</label>
+      <div class="field" id="clField" hidden>
+        <label for="clusterer">Clusters found by</label>
+        <select id="clusterer">
+          <option value="kmeans" selected>k-means</option>
+          <option value="gravity">Newtonian attraction (collapse)</option>
+        </select>
+      </div>
+      <div class="btns">
+        <button id="run">Restart</button>
+        <button class="ghost" id="newc">New cities</button>
+        <button class="ghost" id="pause">Pause</button>
+      </div>
+      <dl class="readout">
+        <dt>Counterweight T</dt><dd id="rT">–</dd>
+        <dt>Rings off hole</dt><dd id="rOff">–</dd>
+        <dt>Chain route</dt><dd id="rLen">–</dd>
+        <dt id="rRefL">Optimum</dt><dd id="rRef">–</dd>
+        <dt>Gap</dt><dd id="rGap">–</dd>
+      </dl>
+      <div class="status" id="status"></div>
+    </aside>
+  </section>
+
+  <section class="findings">
+    <div style="display:grid;gap:8px">
+      <h2>How it ranks against the best algorithms</h2>
+      <p class="note">Mean gap to LKH (Helsgaun's Lin-Kernighan, 10 runs; it matched the exact optimum on every 10-city test). Random cities in the unit square, 4 to 25 instances per size. Times are single-threaded and were measured on a busy machine, so read them as orders of magnitude.</p>
+    </div>
+    <div class="tbl"><table id="tCompare"></table></div>
+    <p class="note">The chain alone lands near Christofides. As the opening move for local search it is strong: chain + Or-opt beats Google OR-Tools (2 s budget) and plain 2-opt + Or-opt up to 100 cities. Past 200 cities the chain's own start degrades and the advantage goes. The physics is also slow to simulate: hundreds of milliseconds where 2-opt needs a few.</p>
+    <p class="note">On the GPU (RTX 2080 Super, 32 chains hanging in parallel with different shaking) the best of 32 gravity chains is about 3 points better than a typical one (100 cities: 11.6% vs 14.4%). At scale the chain alone holds at roughly 14% for 1,000 cities and 17% for 2,000 cities. It degrades slowly, but it stays a starting shape that still needs local search.</p>
+  </section>
+
+  <section class="findings">
+    <div style="display:grid;gap:8px">
+      <h2>What helped</h2>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>More nonlinearity, up to a point</h3>
+        <div class="tbl"><table id="tOrders"></table></div>
+        <p class="note">A linear truss has one equilibrium, so its route is fixed by how it was tied up (here: by angle around the median). On a ring that is optimal; on anything else it is far off. Sliding rings (2nd order) do most of the work. The constant-tension cable (3rd order) is not better than linear springs with sliding rings.</p>
+      </div>
+      <div class="card">
+        <h3>A stable integrator removed the tangles</h3>
+        <div class="tbl"><table id="tCross"></table></div>
+        <p class="note">At first the 3rd-order chain crossed itself in 20 of 26 runs, all within its first 20 steps. The explicit time step was about 30 times too large for the stiffness of a small, tight loop, and beads hopped over each other. Substeps on the CPU, and an exact implicit FFT step on the GPU, fixed it.</p>
+      </div>
+      <div class="card">
+        <h3>Sub-trusses halve the gap</h3>
+        <div class="tbl"><table id="tMulti"></table></div>
+        <p class="note">Clusters of about five cities become one heavy node, recursively, and the coarse chain is the starting shape of the fine one. Newtonian collapse follows the density of the cities; it wins on clustered maps and draws with k-means on uniform ones.</p>
+      </div>
+      <div class="card">
+        <h3>Strategy from gravity, tactics from search</h3>
+        <div class="tbl"><table id="tFinish"></table></div>
+        <p class="note">The chess reading. An endgame tablebase (exact Held-Karp on every window of 9 consecutive cities) is useless after a poor opening (nearest neighbour) and strong after the chain's global shape. The chain supplies the plan; local search supplies the precise moves.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="findings">
+    <div style="display:grid;gap:8px">
+      <h2>Patterns and mixed phases</h2>
+      <p class="note">Nine families of 100 cities, 4 instances each, gap to LKH. The winner changes with the pattern, which is the case for recognising the pattern first and sending each region to its own solver.</p>
+    </div>
+    <div class="tbl"><table id="tPatterns"></table></div>
+    <p class="note">Gravity is near-optimal where the answer is one global shape a growing loop can reach (a ring, lines) and clearly beats 2-opt on the overlapping ring + clusters family. It fails where the optimal tour has to fold into a shape the loop cannot grow into: two concentric rings, a grid. Dense regions also freeze at different tensions than sparse ones, so one global cooling schedule is wrong for mixed phases.</p>
+  </section>
+
+  <section class="findings">
+    <div style="display:grid;gap:8px">
+      <h2>What did not help</h2>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Stiff joints</h3>
+        <div class="tbl"><table id="tEi"></table></div>
+        <p class="note">Rotational stiffness adds bending energy, so the structure minimises length plus curvature: a different problem.</p>
+      </div>
+      <div class="card">
+        <h3>Grooves in the table</h3>
+        <div class="tbl"><table id="tFabric"></table></div>
+        <p class="note">Carving candidate edges into the table, even the true optimal tour, made it worse: the loop grows from the centre and the grooves near the centre trap it first. A learned prior has to steer the rings, not the chain.</p>
+      </div>
+      <div class="card">
+        <h3>Walls</h3>
+        <p class="note">Two walls laid across the optimal route of 10 cities. The chain got snagged: 3.0% above the exact detour-aware optimum, while simply walking the wall-free optimal tour around the walls costs 1.8%.</p>
+      </div>
+      <div class="card">
+        <h3>Unequal weights</h3>
+        <p class="note">With weights from 0.05 to 0.65 light rings stop half way, pulling the chain into a shape between visiting and skipping. The chain ended about 10% above the lowest-energy configuration on average. Parked for now; mountains (a height field on the table) may be the better model.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="findings">
+    <div style="display:grid;gap:8px">
+      <h2>Why a linear structure can't do it, and the other angles</h2>
+      <p>A linear structure minimises a convex energy (½uᵀKu − fᵀu for a truss, dissipated power for a grid). A convex energy has one minimum and is found in polynomial time, so if a linear network encoded every TSP instance, P would equal NP. To encode TSP the energy must be non-convex: slack cables, sliding contact, buckling. Then there are many equilibria, and gravity, like any annealer, finds a good local one. A closed chain fits because its topology already enforces "one cycle, two links per city", the hardest part to impose on a general truss.</p>
+    </div>
+    <div class="analog">
+      <div class="card">
+        <h3>Electricity grids</h3>
+        <p>Kirchhoff networks minimise dissipated power, which is convex, so current spreads over all paths. Diodes or memristors make a network compute a shortest path, which is already easy. Nothing in a grid enforces "visit every node once".</p>
+        <div class="verdict">shortest path: yes · tour: needs added constraints</div>
+      </div>
+      <div class="card">
+        <h3>Fluid networks</h3>
+        <p>Poiseuille flow is Ohm's law again. Pipes that widen with flow (Physarum slime mould, Murray's law) provably converge to the shortest path; amoeba-based TSP heuristics behave like this chain: good routes, no guarantee.</p>
+        <div class="verdict">shortest path: proven · tour: heuristic</div>
+      </div>
+      <div class="card">
+        <h3>Light and path integrals</h3>
+        <p>Fermat's principle and a wavefront find shortest paths. Feynman's sum over paths lets photons revisit points; restricting it to Hamiltonian cycles costs exponential intensity or time, which is why optical Hamiltonian-path machines stay small.</p>
+        <div class="verdict">shortest path: yes · tour: exponential cost</div>
+      </div>
+      <div class="card">
+        <h3>Relativity</h3>
+        <p>The equilibrium is the lowest-energy state, so by E = mc² the solved apparatus is the lightest: a 1 cm shorter tour with 1 kg weights is about 10⁻¹⁸ kg. A static relativistic (Nambu-Goto) string minimises tension × length, the same chain. Geodesics extremise proper time for one path and say nothing about visiting each city once.</p>
+        <div class="verdict">same minima, no extra power</div>
+      </div>
+      <div class="card">
+        <h3>Packing and egg boxes</h3>
+        <p>Shaken oranges reach the crystal packing only with the right tapping schedule, the same trade-off as the table shaking here. The cities are the egg-box dimples. The chain works unchanged in 3D, and road networks can be embedded in higher dimensions so it can hang there too.</p>
+        <div class="verdict">same annealing trade-off</div>
+      </div>
+      <div class="card">
+        <h3>Compression</h3>
+        <p id="pCompress"></p>
+        <div class="verdict">shortest ≈ best compression on uniform data</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// Gravity TSP engine: a chain on a table, pulled taut by a counterweight (tension T),
+// with a weight hanging through a hole at every city. Each city string ends in a
+// frictionless ring that slides along the chain, so it pulls on the chain's nearest
+// point. The chain settles where the gravitational potential energy
+//   E = T * L(chain) + g * sum_i m_i * dist(city_i, chain)
+// is minimal. Lowering the counterweight (T high -> low) anneals from the Varignon
+// point (geometric median) out to a route through every hole.
+//
+// Model order (how much nonlinearity the structure has):
+//   1  linear: linear springs, every city tied to a fixed bead -> one equilibrium
+//   2  second order: linear springs, but rings slide (forces follow the deformed shape)
+//   3  third order: constant-tension cable (large displacement) + sliding rings + shaking
+// Boundary conditions:
+//   loop   closed chain, all joints free            -> classic TSP tour
+//   depot  closed chain, bead 0 fixed on city 0     -> tour from a fixed depot
+//   path   open chain, ends fixed on cities 0 and 1 -> shortest path 0 -> ... -> 1
+
+function rng(seed) {
+  let s = (seed >>> 0) || 1;
+  return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+}
+
+function gauss(r) {
+  return Math.sqrt(-2 * Math.log(r() || 1e-12)) * Math.cos(2 * Math.PI * r());
+}
+
+function randomCities(n, seed) {
+  const r = rng(seed * 2654435761);
+  for (let k = 0; k < 5; k++) r();
+  const c = [];
+  for (let i = 0; i < n; i++) c.push([0.08 + 0.84 * r(), 0.08 + 0.84 * r()]);
+  return c;
+}
+
+// Varignon frame: the knot of strings with weights m_i settles at the weighted geometric median.
+function geometricMedian(c, w) {
+  w = w || c.map(() => 1);
+  let x = 0, y = 0, W = 0;
+  c.forEach((p, i) => { x += w[i] * p[0]; y += w[i] * p[1]; W += w[i]; });
+  x /= W; y /= W;
+  for (let it = 0; it < 200; it++) {
+    let nx = 0, ny = 0, s = 0;
+    c.forEach((p, i) => {
+      const d = Math.hypot(p[0] - x, p[1] - y) || 1e-9;
+      nx += (w[i] * p[0]) / d; ny += (w[i] * p[1]) / d; s += w[i] / d;
+    });
+    x = nx / s; y = ny / s;
+  }
+  return [x, y];
+}
+
+const DEFAULTS = {
+  order: 3, bc: "loop", contact: false, walls: [], grooves: null, grooveDepth: 0.5, grooveWidth: 0.02, mg: 1, weights: null, EI: 0, EIfade: true,
+  T0: null, T1: 0.12, r0: 0.05, maxSub: 40, steps: 4000, settle: 600, dt: 0.0025, shake: 0.0006, beadsPerCity: 5,
+  seed: 7, initLoop: null,
+};
+
+function makeSim(cities, opts = {}) {
+  const o = Object.assign({}, DEFAULTS, opts);
+  const n = cities.length;
+  const w = o.weights || cities.map(() => 1);
+  if (o.T0 == null) o.T0 = 0.35 * w.reduce((a, b) => a + b, 0);
+  const M = Math.max(30, o.beadsPerCity * n);
+  const closed = o.bc !== "path";
+  const med = geometricMedian(cities, w);
+  // Fixed mounts: bead index -> city index.
+  const pins = o.bc === "depot" ? [[0, 0]] : o.bc === "path" ? [[0, 0], [M - 1, 1]] : [];
+  let loop;
+  if (o.initLoop) {
+    loop = resample(o.initLoop, M, closed);
+  } else if (o.bc === "path") {
+    const a = cities[0], b = cities[1];
+    loop = [];
+    for (let i = 0; i < M; i++) {
+      const u = i / (M - 1);
+      // a shallow bow through the median, so the chain starts near the Varignon point
+      const k = 4 * u * (1 - u);
+      loop.push([(1 - u) * a[0] + u * b[0] + k * (med[0] - (a[0] + b[0]) / 2), (1 - u) * a[1] + u * b[1] + k * (med[1] - (a[1] + b[1]) / 2)]);
+    }
+  } else {
+    loop = [];
+    for (let i = 0; i < M; i++) {
+      const a = (2 * Math.PI * i) / M;
+      loop.push([med[0] + o.r0 * Math.cos(a), med[1] + o.r0 * Math.sin(a)]);
+    }
+  }
+  const pinned = new Set(pins.map(p => p[1]));
+  for (const [b, c] of pins) loop[b] = cities[c].slice();
+  // 1st order: every free city is tied to a fixed bead, chosen by its angle around the median.
+  let attach = null;
+  if (o.order === 1) {
+    attach = cities.map((c, i) => {
+      if (pinned.has(i)) return -1;
+      const t = ((Math.atan2(c[1] - med[1], c[0] - med[0]) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI);
+      return Math.min(M - 2, Math.max(1, Math.round(t * M) % M));
+    });
+  }
+  return { cities, w, loop, M, closed, pins, pinned, median: med, attach, opts: o, k: 0, T: o.T0, rand: rng(o.seed), done: false };
+}
+
+function tensionAt(sim) {
+  const { T0, T1, steps } = sim.opts;
+  return T0 * Math.pow(T1 / T0, Math.min(1, sim.k / steps));
+}
+
+// Nearest point on the chain: segment index j, fraction u, distance d, point q.
+function nearestOnChain(loop, closed, p) {
+  const M = loop.length, S = closed ? M : M - 1;
+  let best = { j: 0, u: 0, d: Infinity, q: loop[0] };
+  for (let j = 0; j < S; j++) {
+    const a = loop[j], b = loop[(j + 1) % M];
+    const ex = b[0] - a[0], ey = b[1] - a[1];
+    const L2 = ex * ex + ey * ey;
+    let u = L2 > 0 ? ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / L2 : 0;
+    u = u < 0 ? 0 : u > 1 ? 1 : u;
+    const qx = a[0] + u * ex, qy = a[1] + u * ey;
+    const d = Math.hypot(p[0] - qx, p[1] - qy);
+    if (d < best.d) best = { j, u, d, q: [qx, qy] };
+  }
+  return best;
+}
+
+// Same, but only near segment `hint` (the chain moves little between steps).
+function nearestNear(loop, closed, p, hint, W) {
+  const M = loop.length, S = closed ? M : M - 1;
+  let best = { j: 0, u: 0, d: Infinity, q: loop[0] };
+  for (let o = -W; o <= W; o++) {
+    let j = hint + o;
+    if (closed) j = ((j % M) + M) % M; else if (j < 0 || j >= S) continue;
+    const a = loop[j], b = loop[(j + 1) % M];
+    const ex = b[0] - a[0], ey = b[1] - a[1];
+    const L2 = ex * ex + ey * ey;
+    let u = L2 > 0 ? ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / L2 : 0;
+    u = u < 0 ? 0 : u > 1 ? 1 : u;
+    const qx = a[0] + u * ex, qy = a[1] + u * ey;
+    const d = Math.hypot(p[0] - qx, p[1] - qy);
+    if (d < best.d) best = { j, u, d, q: [qx, qy] };
+  }
+  return best;
+}
+
+function cumulative(loop, closed) {
+  const M = loop.length, S = closed ? M : M - 1, cum = [0];
+  for (let i = 0; i < S; i++) {
+    const a = loop[i], b = loop[(i + 1) % M];
+    cum.push(cum[i] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  return cum;
+}
+
+// Redistribute beads evenly by arc length; bead 0 (and the last bead of an open chain) stay put.
+function resample(loop, M, closed) {
+  const n = loop.length, cum = cumulative(loop, closed), L = cum[cum.length - 1];
+  if (L < 1e-9) return Array.from({ length: M }, (_, i) => loop[Math.min(n - 1, i)].slice());
+  const out = [];
+  let j = 0;
+  for (let i = 0; i < M; i++) {
+    const s = closed ? (L * i) / M : (L * i) / (M - 1);
+    while (j < cum.length - 2 && cum[j + 1] < s) j++;
+    const a = loop[j], b = loop[(j + 1) % n];
+    const seg = cum[j + 1] - cum[j];
+    const u = seg > 0 ? Math.min(1, (s - cum[j]) / seg) : 0;
+    out.push([a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])]);
+  }
+  return out;
+}
+
+// One annealing step = one counterweight level. Explicit integration is only stable
+// when the time step is small against the chain's stiffness (tension T over bead
+// spacing h, or the spring constant), so the step is split into substeps.
+function step(sim) {
+  const { opts, closed, M } = sim;
+  const T = (sim.T = tensionAt(sim));
+  const h = Math.max(1e-5, cumulative(sim.loop, closed).at(-1) / M);
+  let stiff = opts.order === 3 ? (2.5 * T) / h : (4 * T * M) / 2.5;
+  if (opts.contact) stiff += (40 * T) / h;
+  const n = Math.min(opts.maxSub, Math.max(1, Math.ceil(opts.dt * stiff)));
+  for (let s = 0; s < n; s++) substep(sim, opts.dt / n, T, n);
+  sim.k++;
+  if (!sim.attach && sim.k % 10 === 0) sim.loop = resample(sim.loop, M, closed);
+  if (sim.k >= opts.steps + opts.settle) sim.done = true;
+}
+
+function substep(sim, dt, T, nsub) {
+  const { cities, opts, closed, M } = sim;
+  const loop = sim.loop;
+  const F = new Float64Array(2 * M);
+  // Links. 3rd order: counterweight gives constant tension T (energy T * length).
+  // 1st/2nd order: linear springs (energy k/2 * sum of squared link lengths).
+  const kH = (T * M) / 2.5;
+  const S = closed ? M : M - 1;
+  for (let i = 0; i < S; i++) {
+    const k = (i + 1) % M, a = loop[i], b = loop[k];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const d = Math.hypot(dx, dy);
+    if (d < 1e-12) continue;
+    const fx = opts.order === 3 ? (T * dx) / d : kH * dx, fy = opts.order === 3 ? (T * dy) / d : kH * dy;
+    F[2 * i] += fx; F[2 * i + 1] += fy;
+    F[2 * k] -= fx; F[2 * k + 1] -= fy;
+  }
+  // Rotational stiffness at the joints (EI): discrete beam, 4th difference of bead positions.
+  // EI = 0 means every joint rotates freely. With EIfade the stiffness relaxes during annealing.
+  const EI = opts.EI * (opts.EIfade ? Math.max(0, 1 - sim.k / opts.steps) : 1);
+  if (EI > 0) {
+    const h = Math.max(1e-3, cumulative(loop, closed).at(-1) / M), kb = EI / (h * h * h);
+    const lo = closed ? 0 : 2, hi = closed ? M : M - 2;
+    for (let i = lo; i < hi; i++) {
+      const a = loop[(i - 2 + M) % M], b = loop[(i - 1 + M) % M], c = loop[i], d = loop[(i + 1) % M], e = loop[(i + 2) % M];
+      F[2 * i] -= kb * (a[0] - 4 * b[0] + 6 * c[0] - 4 * d[0] + e[0]);
+      F[2 * i + 1] -= kb * (a[1] - 4 * b[1] + 6 * c[1] - 4 * d[1] + e[1]);
+    }
+  }
+  // Self-contact: the chain cannot pass through itself. Beads that are far apart along
+  // the chain but close on the table push each other apart (spatial hash, so O(M)).
+  if (opts.contact) {
+    const h = cumulative(loop, closed).at(-1) / M, rc = 1.2 * h, kc = 40 * T / Math.max(h, 1e-4);
+    const cell = new Map(), key = (x, y) => x * 73856093 ^ y * 19349663;
+    for (let i = 0; i < M; i++) {
+      const k = key(Math.floor(loop[i][0] / rc), Math.floor(loop[i][1] / rc));
+      (cell.get(k) || cell.set(k, []).get(k)).push(i);
+    }
+    for (let i = 0; i < M; i++) {
+      const cx = Math.floor(loop[i][0] / rc), cy = Math.floor(loop[i][1] / rc);
+      for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
+        const list = cell.get(key(cx + ox, cy + oy));
+        if (!list) continue;
+        for (const j of list) {
+          if (j <= i) continue;
+          let gap = Math.abs(i - j);
+          if (closed) gap = Math.min(gap, M - gap);
+          if (gap < 3) continue;
+          const dx = loop[i][0] - loop[j][0], dy = loop[i][1] - loop[j][1], d = Math.hypot(dx, dy);
+          if (d >= rc || d < 1e-12) continue;
+          const f = (kc * (rc - d)) / d;
+          F[2 * i] += f * dx; F[2 * i + 1] += f * dy;
+          F[2 * j] -= f * dx; F[2 * j + 1] -= f * dy;
+        }
+      }
+    }
+  }
+  // Fabric: grooves carved into the table along candidate edges (a learned heat map, or
+  // k-nearest neighbours as a stand-in). Inside a groove a bead is pulled to its centre line.
+  // The grooves flatten out as the counterweight comes down, so the final tour is pure length.
+  if (opts.grooves) {
+    const depth = opts.grooveDepth * Math.max(0, 1 - sim.k / opts.steps), wg = opts.grooveWidth;
+    if (depth > 0) for (let i = 0; i < M; i++) {
+      const p = loop[i];
+      let bd = wg, bq = null;
+      for (const g of opts.grooves) {
+        const ex = g[2] - g[0], ey = g[3] - g[1], L2 = ex * ex + ey * ey;
+        const u = Math.max(0, Math.min(1, ((p[0] - g[0]) * ex + (p[1] - g[1]) * ey) / L2));
+        const qx = g[0] + u * ex, qy = g[1] + u * ey, d = Math.hypot(p[0] - qx, p[1] - qy);
+        if (d < bd) { bd = d; bq = [qx, qy]; }
+      }
+      if (bq && bd > 1e-9) {
+        const f = (depth * T) / wg;
+        F[2 * i] += (f * (bq[0] - p[0])) / bd; F[2 * i + 1] += (f * (bq[1] - p[1])) / bd;
+      }
+    }
+  }
+  // Hanging weights: each pulls toward its hole with force m_i * g.
+  const eps = 0.004;
+  cities.forEach((c, i) => {
+    if (sim.pinned.has(i)) return;
+    if (sim.attach) {
+      // 1st order: linear spring from the hole to its fixed bead.
+      const b = sim.attach[i], s = 20 * opts.mg * sim.w[i];
+      F[2 * b] += s * (c[0] - loop[b][0]); F[2 * b + 1] += s * (c[1] - loop[b][1]);
+      return;
+    }
+    const full = !sim.hint || sim.k % 20 === 0 || M < 60;
+    const nb = full ? nearestOnChain(loop, closed, c) : nearestNear(loop, closed, c, sim.hint[i], 8);
+    (sim.hint ||= new Int32Array(cities.length))[i] = nb.j;
+    if (nb.d < 1e-12) return;
+    const f = opts.mg * sim.w[i] * Math.min(1, nb.d / eps);
+    const ux = ((c[0] - nb.q[0]) / nb.d) * f, uy = ((c[1] - nb.q[1]) / nb.d) * f;
+    const k = (nb.j + 1) % M;
+    F[2 * nb.j] += (1 - nb.u) * ux; F[2 * nb.j + 1] += (1 - nb.u) * uy;
+    F[2 * k] += nb.u * ux; F[2 * k + 1] += nb.u * uy;
+  });
+  // Overdamped motion (heavy friction), with a little table shaking that fades out.
+  const shake = opts.order < 3 ? 0 : (opts.shake * Math.max(0, 1 - sim.k / opts.steps)) / Math.sqrt(nsub);
+  // A bead may not move further than a fraction of the bead spacing per step, or it hops
+  // past its neighbours and the chain tangles (a numerical artefact, not physics).
+  const maxMove = Math.min(0.004, 0.3 * cumulative(loop, closed).at(-1) / M);
+  for (let i = 0; i < M; i++) {
+    let mx = dt * F[2 * i], my = dt * F[2 * i + 1];
+    const m = Math.hypot(mx, my);
+    if (m > maxMove) { mx *= maxMove / m; my *= maxMove / m; }
+    const nx = loop[i][0] + mx + (shake ? shake * gauss(sim.rand) : 0);
+    const ny = loop[i][1] + my + (shake ? shake * gauss(sim.rand) : 0);
+    // Walls are rigid: a bead may not move if that would push one of its links through a wall.
+    if (opts.walls.length) {
+      const p = [nx, ny], prev = loop[(i - 1 + M) % M], next = loop[(i + 1) % M];
+      const before = linkHits(opts.walls, loop[i], prev, next, i, M, closed);
+      if (linkHits(opts.walls, p, prev, next, i, M, closed) > before) continue;
+    }
+    loop[i][0] = nx; loop[i][1] = ny;
+  }
+  for (const [b, c] of sim.pins) loop[b] = cities[c].slice();
+}
+
+function segmentsCross(a, b, c, d) {
+  const o = (p, q, r) => (r[1] - p[1]) * (q[0] - p[0]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+}
+
+function linkHits(walls, p, prev, next, i, M, closed) {
+  let k = 0;
+  for (const w of walls) {
+    const a = [w[0], w[1]], b = [w[2], w[3]];
+    if ((closed || i > 0) && segmentsCross(p, prev, a, b)) k++;
+    if ((closed || i < M - 1) && segmentsCross(p, next, a, b)) k++;
+  }
+  return k;
+}
+
+// Shortest distances between cities when walls block straight lines (visibility graph).
+function geodesicMatrix(c, walls) {
+  const nodes = c.map(p => p.slice()), pad = 0.004;
+  for (const w of walls) {
+    const dx = w[2] - w[0], dy = w[3] - w[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    for (const [x, y, sgn] of [[w[0], w[1], -1], [w[2], w[3], 1]])
+      for (const side of [-1, 1]) nodes.push([x + sgn * ux * pad - side * uy * pad, y + sgn * uy * pad + side * ux * pad]);
+  }
+  const N = nodes.length, D = nodes.map(() => new Float64Array(N).fill(Infinity));
+  for (let i = 0; i < N; i++) {
+    D[i][i] = 0;
+    for (let j = i + 1; j < N; j++) {
+      if (walls.some(w => segmentsCross(nodes[i], nodes[j], [w[0], w[1]], [w[2], w[3]]))) continue;
+      D[i][j] = D[j][i] = Math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1]);
+    }
+  }
+  for (let k = 0; k < N; k++) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++)
+    if (D[i][k] + D[k][j] < D[i][j]) D[i][j] = D[i][k] + D[k][j];
+  return c.map((_, i) => c.map((_, j) => D[i][j]));
+}
+
+function energy(sim) {
+  const L = cumulative(sim.loop, sim.closed).at(-1);
+  let D = 0;
+  sim.cities.forEach((c, i) => { if (!sim.pinned.has(i)) D += sim.w[i] * nearestOnChain(sim.loop, sim.closed, c).d; });
+  return { L, D, E: sim.T * L + sim.opts.mg * D };
+}
+
+// Read the route off the chain: cities in the order their rings sit along it.
+function tourFromLoop(sim) {
+  const { cities, median } = sim;
+  if (sim.attach) {
+    const a = cities.map((c, i) => ({ i, b: sim.attach[i], t: Math.atan2(c[1] - median[1], c[0] - median[0]) }));
+    for (const [b, c] of sim.pins) a[c].b = b;
+    a.sort((x, y) => x.b - y.b || x.t - y.t);
+    return a.map(x => x.i);
+  }
+  const cum = cumulative(sim.loop, sim.closed);
+  const pos = cities.map((c, i) => {
+    const nb = nearestOnChain(sim.loop, sim.closed, c);
+    return { i, s: cum[nb.j] + nb.u * (cum[nb.j + 1] - cum[nb.j]) };
+  });
+  for (const [b, c] of sim.pins) pos[c].s = b === 0 ? -1 : Infinity;
+  pos.sort((a, b) => a.s - b.s);
+  return pos.map(p => p.i);
+}
+
+function routeLength(c, order, closed = true, dm = null) {
+  let L = 0;
+  const S = closed ? order.length : order.length - 1;
+  for (let i = 0; i < S; i++) {
+    const p = order[i], q = order[(i + 1) % order.length];
+    L += dm ? dm[p][q] : Math.hypot(c[q][0] - c[p][0], c[q][1] - c[p][1]);
+  }
+  return L;
+}
+
+// Exact optimum by Held-Karp dynamic programming (fine up to ~13 cities).
+// closed: tour through all cities; open: path from city 0 to city 1.
+function heldKarp(c, closed = true, dm = null) {
+  const n = c.length;
+  const d = dm || c.map(a => c.map(b => Math.hypot(a[0] - b[0], a[1] - b[1])));
+  // free cities: everything except 0 (and 1 for a path)
+  const free = closed ? [...Array(n).keys()].slice(1) : [...Array(n).keys()].slice(2);
+  const m = free.length, S = 1 << m;
+  if (m === 0) return { order: closed ? [0] : [0, 1], len: closed ? 0 : d[0][1] };
+  const dp = new Float64Array(S * m).fill(Infinity), par = new Int8Array(S * m).fill(-1);
+  for (let j = 0; j < m; j++) dp[(1 << j) * m + j] = d[0][free[j]];
+  for (let s = 1; s < S; s++) {
+    for (let j = 0; j < m; j++) {
+      const v = dp[s * m + j];
+      if (!(s & (1 << j)) || v === Infinity) continue;
+      for (let k = 0; k < m; k++) {
+        if (s & (1 << k)) continue;
+        const ns = s | (1 << k), nv = v + d[free[j]][free[k]];
+        if (nv < dp[ns * m + k]) { dp[ns * m + k] = nv; par[ns * m + k] = j; }
+      }
+    }
+  }
+  const end = closed ? 0 : 1;
+  let best = Infinity, last = -1;
+  for (let j = 0; j < m; j++) {
+    const v = dp[(S - 1) * m + j] + d[free[j]][end];
+    if (v < best) { best = v; last = j; }
+  }
+  const order = [];
+  let s = S - 1, j = last;
+  while (j >= 0) { order.push(free[j]); const p = par[s * m + j]; s &= ~(1 << j); j = p; }
+  order.push(0);
+  order.reverse();
+  if (!closed) order.push(1);
+  return { order, len: best };
+}
+
+// 2-opt local search; for a path the two end cities stay at the ends.
+function twoOpt(c, order, closed = true) {
+  const o = order.slice(), n = o.length;
+  const D = (i, j) => Math.hypot(c[o[i]][0] - c[o[j]][0], c[o[i]][1] - c[o[j]][1]);
+  let improved = true;
+  while (improved) {
+    improved = false;
+    for (let i = 0; i < n - 2; i++) {
+      for (let j = i + 2; j < (closed ? n : n - 1); j++) {
+        if (closed && i === 0 && j === n - 1) continue;
+        const delta = D(i, j) + D(i + 1, (j + 1) % n) - D(i, i + 1) - D(j, (j + 1) % n);
+        if (delta < -1e-12) {
+          for (let a = i + 1, b = j; a < b; a++, b--) { const t = o[a]; o[a] = o[b]; o[b] = t; }
+          improved = true;
+        }
+      }
+    }
+  }
+  return o;
+}
+
+// Exact optimum when small enough, else the best of 40 random restarts of 2-opt.
+function referenceRoute(c, closed = true) {
+  if (c.length <= 13) return Object.assign(heldKarp(c, closed), { exact: true });
+  let best = null;
+  const r = rng(12345);
+  for (let t = 0; t < 40; t++) {
+    const mid = [...Array(c.length).keys()].slice(closed ? 1 : 2);
+    for (let i = mid.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [mid[i], mid[j]] = [mid[j], mid[i]]; }
+    const o = twoOpt(c, closed ? [0, ...mid] : [0, ...mid, 1], closed), L = routeLength(c, o, closed);
+    if (!best || L < best.len) best = { order: o, len: L };
+  }
+  return Object.assign(best, { exact: false });
+}
+
+// Sub-trusses: group cities into clusters (k-means), hang a coarse chain on the cluster
+// centres with weight = cluster size, then use its shape as the starting shape of the fine chain.
+function kmeans(c, k, seed = 3) {
+  const r = rng(seed);
+  let cent = [];
+  const idx = [...Array(c.length).keys()];
+  for (let i = 0; i < k; i++) cent.push(c[idx.splice(Math.floor(r() * idx.length), 1)[0]].slice());
+  let lab = c.map(() => 0);
+  for (let it = 0; it < 30; it++) {
+    lab = c.map(p => { let b = 0, bd = Infinity; cent.forEach((q, j) => { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < bd) { bd = d; b = j; } }); return b; });
+    const sum = cent.map(() => [0, 0, 0]);
+    c.forEach((p, i) => { sum[lab[i]][0] += p[0]; sum[lab[i]][1] += p[1]; sum[lab[i]][2]++; });
+    cent = sum.map((s, j) => (s[2] ? [s[0] / s[2], s[1] / s[2]] : cent[j]));
+  }
+  const size = cent.map((_, j) => lab.filter(l => l === j).length);
+  const keep = size.map((s, j) => s > 0 ? j : -1).filter(j => j >= 0);
+  return { centers: keep.map(j => cent[j]), sizes: keep.map(j => size[j]), labels: lab };
+}
+
+// Newtonian clustering: every city is a mass that attracts all others (softened 1/r^2,
+// overdamped so nothing orbits). Bodies that touch merge into one at their centre of mass.
+// Dense groups collapse first, so the clusters follow the density of the cities.
+function gravityClusters(c, k, w) {
+  let bodies = c.map((p, i) => ({ x: p[0], y: p[1], m: w ? w[i] : 1, members: [i] }));
+  const soft = 0.01;
+  let rMerge = 0.004;
+  for (let it = 0; it < 20000 && bodies.length > k; it++) {
+    const n = bodies.length, fx = new Float64Array(n), fy = new Float64Array(n);
+    let closest = Infinity;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const dx = bodies[j].x - bodies[i].x, dy = bodies[j].y - bodies[i].y, r2 = dx * dx + dy * dy;
+      closest = Math.min(closest, Math.sqrt(r2));
+      const f = 1 / Math.pow(r2 + soft * soft, 1.5);
+      fx[i] += bodies[j].m * f * dx; fy[i] += bodies[j].m * f * dy;
+      fx[j] -= bodies[i].m * f * dx; fy[j] -= bodies[i].m * f * dy;
+    }
+    let maxF = 1e-12;
+    for (let i = 0; i < n; i++) maxF = Math.max(maxF, Math.hypot(fx[i], fy[i]));
+    const dt = (0.2 * Math.max(closest, rMerge)) / maxF;
+    bodies.forEach((b, i) => { b.x += dt * fx[i]; b.y += dt * fy[i]; });
+    // merge touching bodies, closest pairs first, until k bodies remain
+    const pairs = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const d = Math.hypot(bodies[j].x - bodies[i].x, bodies[j].y - bodies[i].y);
+      if (d < rMerge) pairs.push([d, i, j]);
+    }
+    pairs.sort((a, b) => a[0] - b[0]);
+    const gone = new Set();
+    let count = n;
+    for (const [, i, j] of pairs) {
+      if (count <= k || gone.has(i) || gone.has(j)) continue;
+      const a = bodies[i], b = bodies[j], m = a.m + b.m;
+      a.x = (a.x * a.m + b.x * b.m) / m; a.y = (a.y * a.m + b.y * b.m) / m; a.m = m;
+      a.members.push(...b.members); gone.add(j); count--;
+    }
+    bodies = bodies.filter((_, i) => !gone.has(i));
+  }
+  const labels = new Array(c.length);
+  bodies.forEach((b, j) => b.members.forEach(i => (labels[i] = j)));
+  // the cluster node sits at the centroid of its cities, not where the collapse left it
+  const centers = bodies.map(b => { let x = 0, y = 0; b.members.forEach(i => { x += c[i][0]; y += c[i][1]; }); return [x / b.members.length, y / b.members.length]; });
+  return { centers, sizes: bodies.map(b => b.members.length), labels };
+}
+
+// Recursive: clusters of clusters until the coarsest level has at most ~12 nodes.
+function solveLevels(cities, weights, opts) {
+  const n = cities.length, W = weights.reduce((a, b) => a + b, 0);
+  let init = null, work = 0;
+  if (n > 14) {
+    const k = Math.max(4, Math.round(n / (opts.clusterSize || 5)));
+    const km = opts.clusterer === "gravity" ? gravityClusters(cities, k, weights) : kmeans(cities, k);
+    const sizes = km.centers.map((_, j) => weights.reduce((a, w, i) => a + (km.labels[i] === j ? w : 0), 0));
+    const sub = solveLevels(km.centers, sizes, opts);
+    init = sub.sim.loop; work += sub.work;
+  }
+  const o = Object.assign({}, opts, { bc: "loop", weights, initLoop: init });
+  if (init) { o.T0 = 0.08 * W; o.steps = opts.fineSteps || 2000; }
+  const sim = makeSim(cities, o);
+  while (!sim.done) step(sim);
+  return { sim, work: work + sim.k * n };
+}
+
+function runHeadless(cities, opts = {}) {
+  let sim, work;
+  if (opts.multilevel) ({ sim, work } = solveLevels(cities, cities.map(() => 1), opts));
+  else { sim = makeSim(cities, opts); while (!sim.done) step(sim); work = sim.k * cities.length; }
+  const order = tourFromLoop(sim);
+  return { sim, order, len: routeLength(cities, order, sim.closed), work };
+}
+
+if (typeof module !== "undefined") {
+  module.exports = { rng, randomCities, geometricMedian, makeSim, step, energy, tourFromLoop, routeLength, heldKarp, twoOpt, referenceRoute, runHeadless, nearestOnChain, kmeans, gravityClusters, solveLevels, geodesicMatrix, segmentsCross };
+}
+
+</script>
+<script>
+const RESULTS = {
+ "compare": {
+  "LKH (10 runs)": {
+   "10": {
+    "gap": 0,
+    "ms": 1,
+    "k": 25
+   },
+   "20": {
+    "gap": 0,
+    "ms": 3,
+    "k": 12
+   },
+   "50": {
+    "gap": 0,
+    "ms": 53,
+    "k": 8
+   },
+   "100": {
+    "gap": 0,
+    "ms": 539,
+    "k": 6
+   },
+   "200": {
+    "gap": 0,
+    "ms": 1171,
+    "k": 4
+   },
+   "500": {
+    "gap": 0,
+    "ms": 17226,
+    "k": 3
+   }
+  },
+  "Christofides": {
+   "10": {
+    "gap": 3.53,
+    "ms": 2,
+    "k": 25
+   },
+   "20": {
+    "gap": 11.07,
+    "ms": 3,
+    "k": 12
+   },
+   "50": {
+    "gap": 9.06,
+    "ms": 18,
+    "k": 8
+   },
+   "100": {
+    "gap": 11.38,
+    "ms": 90,
+    "k": 6
+   },
+   "200": {
+    "gap": 12.71,
+    "ms": 499,
+    "k": 4
+   }
+  },
+  "OR-Tools guided local search (2 s)": {
+   "10": {
+    "gap": 0,
+    "ms": 2000,
+    "k": 25
+   },
+   "20": {
+    "gap": 0,
+    "ms": 2000,
+    "k": 12
+   },
+   "50": {
+    "gap": 1.64,
+    "ms": 2000,
+    "k": 8
+   },
+   "100": {
+    "gap": 3.76,
+    "ms": 2001,
+    "k": 6
+   },
+   "200": {
+    "gap": 4.36,
+    "ms": 2001,
+    "k": 4
+   },
+   "500": {
+    "gap": 12.84,
+    "ms": 2002,
+    "k": 3
+   }
+  },
+  "2-opt+or-opt": {
+   "10": {
+    "gap": 0.12,
+    "ms": 1,
+    "k": 25
+   },
+   "20": {
+    "gap": 0.78,
+    "ms": 3,
+    "k": 12
+   },
+   "50": {
+    "gap": 2.73,
+    "ms": 12,
+    "k": 8
+   },
+   "100": {
+    "gap": 3.91,
+    "ms": 41,
+    "k": 6
+   },
+   "200": {
+    "gap": 4.32,
+    "ms": 193,
+    "k": 4
+   },
+   "500": {
+    "gap": 4.77,
+    "ms": 935,
+    "k": 3
+   }
+  },
+  "2-opt": {
+   "10": {
+    "gap": 0.91,
+    "ms": 0,
+    "k": 25
+   },
+   "20": {
+    "gap": 2.58,
+    "ms": 0,
+    "k": 12
+   },
+   "50": {
+    "gap": 5.87,
+    "ms": 3,
+    "k": 8
+   },
+   "100": {
+    "gap": 7.88,
+    "ms": 8,
+    "k": 6
+   },
+   "200": {
+    "gap": 8.59,
+    "ms": 30,
+    "k": 4
+   },
+   "500": {
+    "gap": 7.87,
+    "ms": 237,
+    "k": 3
+   }
+  },
+  "chain-2nd": {
+   "10": {
+    "gap": 1.39,
+    "ms": 391,
+    "k": 25
+   },
+   "20": {
+    "gap": 5.33,
+    "ms": 629,
+    "k": 12
+   },
+   "50": {
+    "gap": 6.6,
+    "ms": 4777,
+    "k": 8
+   },
+   "100": {
+    "gap": 11.68,
+    "ms": 32542,
+    "k": 6
+   },
+   "200": {
+    "gap": 15.61,
+    "ms": 229044,
+    "k": 4
+   }
+  },
+  "chain-3rd": {
+   "10": {
+    "gap": 2.41,
+    "ms": 2736,
+    "k": 25
+   },
+   "20": {
+    "gap": 6.05,
+    "ms": 4130,
+    "k": 12
+   },
+   "50": {
+    "gap": 9.61,
+    "ms": 15038,
+    "k": 8
+   },
+   "100": {
+    "gap": 13.36,
+    "ms": 57184,
+    "k": 6
+   },
+   "200": {
+    "gap": 15.19,
+    "ms": 237909,
+    "k": 4
+   }
+  },
+  "chain-sub-2nd+2-opt": {
+   "10": {
+    "gap": 0.19,
+    "ms": 385,
+    "k": 25
+   },
+   "20": {
+    "gap": 1.98,
+    "ms": 433,
+    "k": 12
+   },
+   "50": {
+    "gap": 3.64,
+    "ms": 1672,
+    "k": 8
+   },
+   "100": {
+    "gap": 4.36,
+    "ms": 6942,
+    "k": 6
+   },
+   "200": {
+    "gap": 8.84,
+    "ms": 53147,
+    "k": 4
+   },
+   "500": {
+    "gap": 9.79,
+    "ms": 644982,
+    "k": 3
+   }
+  },
+  "chain-sub-2nd+or-opt": {
+   "10": {
+    "gap": 0,
+    "ms": 389,
+    "k": 25
+   },
+   "20": {
+    "gap": 0.44,
+    "ms": 447,
+    "k": 12
+   },
+   "50": {
+    "gap": 1.03,
+    "ms": 1701,
+    "k": 8
+   },
+   "100": {
+    "gap": 1.73,
+    "ms": 6898,
+    "k": 6
+   },
+   "200": {
+    "gap": 4.59,
+    "ms": 53242,
+    "k": 4
+   },
+   "500": {
+    "gap": 5.62,
+    "ms": 642128,
+    "k": 3
+   }
+  },
+  "chain-sub-2nd": {
+   "10": {
+    "gap": 1.39,
+    "ms": 388,
+    "k": 25
+   },
+   "20": {
+    "gap": 3.84,
+    "ms": 426,
+    "k": 12
+   },
+   "50": {
+    "gap": 7.77,
+    "ms": 1669,
+    "k": 8
+   },
+   "100": {
+    "gap": 9.19,
+    "ms": 6781,
+    "k": 6
+   },
+   "200": {
+    "gap": 15.41,
+    "ms": 53072,
+    "k": 4
+   },
+   "500": {
+    "gap": 13.73,
+    "ms": 640381,
+    "k": 3
+   }
+  },
+  "chain-sub-3rd": {
+   "10": {
+    "gap": 2.41,
+    "ms": 2768,
+    "k": 25
+   },
+   "20": {
+    "gap": 3.67,
+    "ms": 1357,
+    "k": 12
+   },
+   "50": {
+    "gap": 7.93,
+    "ms": 3909,
+    "k": 8
+   },
+   "100": {
+    "gap": 10.74,
+    "ms": 6518,
+    "k": 6
+   },
+   "200": {
+    "gap": 16.57,
+    "ms": 47572,
+    "k": 4
+   },
+   "500": {
+    "gap": 14.65,
+    "ms": 497575,
+    "k": 3
+   }
+  },
+  "greedy-edge": {
+   "10": {
+    "gap": 8.99,
+    "ms": 0,
+    "k": 25
+   },
+   "20": {
+    "gap": 13.26,
+    "ms": 0,
+    "k": 12
+   },
+   "50": {
+    "gap": 16.69,
+    "ms": 1,
+    "k": 8
+   },
+   "100": {
+    "gap": 14.35,
+    "ms": 8,
+    "k": 6
+   },
+   "200": {
+    "gap": 17.84,
+    "ms": 23,
+    "k": 4
+   },
+   "500": {
+    "gap": 17.96,
+    "ms": 201,
+    "k": 3
+   }
+  },
+  "nearest-neighbour": {
+   "10": {
+    "gap": 11.56,
+    "ms": 0,
+    "k": 25
+   },
+   "20": {
+    "gap": 16.15,
+    "ms": 0,
+    "k": 12
+   },
+   "50": {
+    "gap": 22.88,
+    "ms": 0,
+    "k": 8
+   },
+   "100": {
+    "gap": 30.98,
+    "ms": 1,
+    "k": 6
+   },
+   "200": {
+    "gap": 26.82,
+    "ms": 2,
+    "k": 4
+   },
+   "500": {
+    "gap": 22.93,
+    "ms": 15,
+    "k": 3
+   }
+  }
+ },
+ "clusters": {
+  "ml-o2-gravity": {
+   "10": {
+    "gap": 1.39,
+    "ms": 578
+   },
+   "20": {
+    "gap": 5.34,
+    "ms": 695
+   },
+   "50": {
+    "gap": 7.35,
+    "ms": 2406
+   },
+   "100": {
+    "gap": 12.31,
+    "ms": 10175
+   },
+   "200": {
+    "gap": 14.82,
+    "ms": 68603
+   },
+   "500": {
+    "gap": 14.33,
+    "ms": 639862
+   }
+  },
+  "ml-o2-kmeans": {
+   "10": {
+    "gap": 1.39,
+    "ms": 562
+   },
+   "20": {
+    "gap": 3.84,
+    "ms": 681
+   },
+   "50": {
+    "gap": 7.77,
+    "ms": 2427
+   },
+   "100": {
+    "gap": 9.19,
+    "ms": 9889
+   },
+   "200": {
+    "gap": 15.41,
+    "ms": 67909
+   },
+   "500": {
+    "gap": 13.73,
+    "ms": 639128
+   }
+  },
+  "ml-o3-gravity": {
+   "10": {
+    "gap": 2.54,
+    "ms": 3898
+   },
+   "20": {
+    "gap": 5.82,
+    "ms": 2209
+   },
+   "50": {
+    "gap": 6.94,
+    "ms": 5111
+   },
+   "100": {
+    "gap": 12.32,
+    "ms": 8778
+   },
+   "200": {
+    "gap": 16.75,
+    "ms": 53735
+   },
+   "500": {
+    "gap": 15.7,
+    "ms": 519114
+   }
+  },
+  "ml-o3-kmeans": {
+   "10": {
+    "gap": 2.54,
+    "ms": 3906
+   },
+   "20": {
+    "gap": 3.87,
+    "ms": 1895
+   },
+   "50": {
+    "gap": 7.8,
+    "ms": 5568
+   },
+   "100": {
+    "gap": 10.07,
+    "ms": 8489
+   },
+   "200": {
+    "gap": 15.48,
+    "ms": 54932
+   },
+   "500": {
+    "gap": 14.28,
+    "ms": 509970
+   }
+  }
+ },
+ "patterns": {
+  "sub-2nd-gravity": {
+   "uniform": 11.0,
+   "ring": 0.4,
+   "two-rings": 23.9,
+   "clusters": 6.9,
+   "grid": 16.6,
+   "lines": 1.1,
+   "ring+clusters": 5.5,
+   "grid+blob": 20.2,
+   "lines+clusters": 6.0
+  },
+  "3rd": {
+   "uniform": 14.6,
+   "ring": 11.3,
+   "two-rings": 29.0,
+   "clusters": 9.6,
+   "grid": 21.8,
+   "lines": 4.6,
+   "ring+clusters": 11.4,
+   "grid+blob": 14.4,
+   "lines+clusters": 10.7
+  },
+  "2nd": {
+   "uniform": 14.5,
+   "ring": 0.6,
+   "two-rings": 26.7,
+   "clusters": 10.1,
+   "grid": 15.0,
+   "lines": 0.9,
+   "ring+clusters": 5.9,
+   "grid+blob": 13.7,
+   "lines+clusters": 8.5
+  },
+  "sub-2nd-kmeans": {
+   "uniform": 11.5,
+   "ring": 0.5,
+   "two-rings": 23.0,
+   "clusters": 10.3,
+   "grid": 19.2,
+   "lines": 1.0,
+   "ring+clusters": 4.5,
+   "grid+blob": 15.7,
+   "lines+clusters": 9.5
+  },
+  "sub-3rd-gravity": {
+   "uniform": 12.5,
+   "ring": 12.3,
+   "two-rings": 25.1,
+   "clusters": 8.5,
+   "grid": 20.6,
+   "lines": 0.7,
+   "ring+clusters": 4.8,
+   "grid+blob": 22.4,
+   "lines+clusters": 5.6
+  },
+  "2nd-stiff": {
+   "uniform": 13.0,
+   "ring": 10.7,
+   "two-rings": 25.1,
+   "clusters": 14.6,
+   "grid": 17.9,
+   "lines": 4.7,
+   "ring+clusters": 16.1,
+   "grid+blob": 14.5,
+   "lines+clusters": 7.1
+  },
+  "1st": {
+   "uniform": 109.5,
+   "ring": 0.6,
+   "two-rings": 158.5,
+   "clusters": 84.7,
+   "grid": 98.0,
+   "lines": 98.4,
+   "ring+clusters": 46.5,
+   "grid+blob": 142.8,
+   "lines+clusters": 95.9
+  },
+  "2-opt": {
+   "uniform": 8.1,
+   "ring": 0.0,
+   "two-rings": 1.8,
+   "clusters": 7.5,
+   "grid": 6.0,
+   "lines": 4.1,
+   "ring+clusters": 17.6,
+   "grid+blob": 4.8,
+   "lines+clusters": 4.4
+  }
+ },
+ "finishers": {
+  "nn + none": {
+   "20": 16.15,
+   "50": 22.88,
+   "100": 30.98,
+   "200": 26.82
+  },
+  "nn + 2-opt": {
+   "20": 2.58,
+   "50": 5.87,
+   "100": 7.88,
+   "200": 8.59
+  },
+  "nn + or-opt": {
+   "20": 0.78,
+   "50": 2.73,
+   "100": 3.91,
+   "200": 4.32
+  },
+  "nn + tablebase": {
+   "20": 2.37,
+   "50": 14.98,
+   "100": 24.78,
+   "200": 21.45
+  },
+  "nn + 2-opt+tablebase": {
+   "20": 1.01,
+   "50": 3.53,
+   "100": 7.3,
+   "200": 7.86
+  },
+  "nn + or-opt+tablebase": {
+   "20": 0.69,
+   "50": 2.69,
+   "100": 3.84,
+   "200": 4.32
+  },
+  "chain + none": {
+   "20": 3.84,
+   "50": 7.77,
+   "100": 9.19,
+   "200": 15.41
+  },
+  "chain + 2-opt": {
+   "20": 1.98,
+   "50": 3.64,
+   "100": 4.36,
+   "200": 8.84
+  },
+  "chain + or-opt": {
+   "20": 0.44,
+   "50": 1.03,
+   "100": 1.73,
+   "200": 4.59
+  },
+  "chain + tablebase": {
+   "20": 0.97,
+   "50": 1.9,
+   "100": 3.75,
+   "200": 9.07
+  },
+  "chain + 2-opt+tablebase": {
+   "20": 0.97,
+   "50": 1.14,
+   "100": 3.05,
+   "200": 7.34
+  },
+  "chain + or-opt+tablebase": {
+   "20": 0.31,
+   "50": 0.95,
+   "100": 1.66,
+   "200": 4.51
+  }
+ },
+ "fabric": {
+  "none": {
+   "20": 5.3,
+   "50": 6.6,
+   "100": 11.7
+  },
+  "oracle": {
+   "20": 8.2,
+   "50": 16.9,
+   "100": 26.9
+  },
+  "noisy": {
+   "20": 12.6,
+   "50": 24.2,
+   "100": 32.6
+  },
+  "knn3": {
+   "20": 19.1,
+   "50": 22.2,
+   "100": 30.5
+  },
+  "knn5": {
+   "20": 19.2,
+   "50": 23.9,
+   "100": 31.9
+  }
+ },
+ "variants": {
+  "walls": {
+   "chain2": 3.02,
+   "chain3": 4.58,
+   "wallFreeOptimumWalkedAround": 1.77,
+   "optimal2": "6/20"
+  },
+  "prize": {
+   "chainEnergyAboveBest": 10.0,
+   "below": "2/20"
+  }
+ },
+ "crossings": {
+  "before": {
+   "order3_tangled": "20/26",
+   "gap_tangled": 17.9,
+   "gap_clean": 7.4
+  },
+  "after": {
+   "order3_tangled": "1/26",
+   "order3_gap": 8.8,
+   "order2_gap": 7.2,
+   "order3_gap_before": 12.7,
+   "order2_gap_before": 10.9
+  }
+ },
+ "compression": {
+  "same": "14/25",
+  "extraBits": 0.13,
+  "longer": 1.03
+ }
+};
+(function () {
+  const $ = id => document.getElementById(id);
+  const plan = $("plan"), elev = $("elev");
+  const ui = { n: 12, seed: 1, order: 3, bc: "loop", joint: "free", ei: 2, multi: false, clusterer: "kmeans", paused: false };
+  let cities, ref, sim, coarse, phase, route = null, frame = 0, colors = {}, plainGap = null;
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of ["sheet", "ink", "muted", "grid", "steel", "brass", "ref", "pin", "line"]) colors[k] = cs.getPropertyValue("--" + k).trim();
+  }
+  readColors();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  function simOpts() {
+    return { order: ui.order, bc: ui.bc, EI: ui.joint === "free" ? 0 : ui.ei * 1e-5, EIfade: ui.joint === "fade" };
+  }
+  const multiAllowed = () => ui.bc === "loop" && ui.order > 1 && ui.joint === "free";
+  const multiOk = () => ui.multi && multiAllowed();
+
+  function newCities() {
+    cities = randomCities(ui.n, ui.seed);
+    ref = referenceRoute(cities, ui.bc !== "path");
+    restart();
+  }
+  function restart() {
+    route = null; plainGap = null;
+    if (multiOk()) {
+      const k = Math.max(4, Math.round(cities.length / 5));
+      const km = ui.clusterer === "gravity" ? gravityClusters(cities, k) : kmeans(cities, k);
+      coarse = km;
+      sim = makeSim(km.centers, { order: ui.order, weights: km.sizes, steps: 2500, settle: 200, beadsPerCity: 8 });
+      phase = "coarse";
+    } else { coarse = null; sim = makeSim(cities, simOpts()); phase = "fine"; }
+    $("multi").disabled = !multiAllowed();
+    $("clField").hidden = !multiOk();
+  }
+
+  function fit(canvas) {
+    const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    return { w, h, dpr };
+  }
+
+  function drawPlan() {
+    const { w, h, dpr } = fit(plan), g = plan.getContext("2d");
+    const S = Math.min(w, h), X = x => x * S, Y = y => y * S;
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = colors.grid; g.lineWidth = 1;
+    for (let i = 1; i < 20; i++) {
+      g.beginPath(); g.moveTo(X(i / 20), 0); g.lineTo(X(i / 20), h); g.stroke();
+      g.beginPath(); g.moveTo(0, Y(i / 20)); g.lineTo(w, Y(i / 20)); g.stroke();
+    }
+    // best known route
+    const closed = ui.bc !== "path";
+    g.setLineDash([6 * dpr, 5 * dpr]); g.strokeStyle = colors.ref; g.lineWidth = 1.5 * dpr;
+    g.beginPath();
+    ref.order.forEach((ci, k) => { const p = cities[ci]; k ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])); });
+    if (closed) g.closePath();
+    g.stroke(); g.setLineDash([]);
+    // Varignon point
+    const m = sim.median;
+    g.strokeStyle = colors.muted; g.lineWidth = 1 * dpr;
+    g.beginPath(); g.moveTo(X(m[0]) - 6 * dpr, Y(m[1])); g.lineTo(X(m[0]) + 6 * dpr, Y(m[1])); g.moveTo(X(m[0]), Y(m[1]) - 6 * dpr); g.lineTo(X(m[0]), Y(m[1]) + 6 * dpr); g.stroke();
+    // strings from holes to rings
+    const pts = sim.cities;
+    g.strokeStyle = colors.brass; g.lineWidth = 1 * dpr; g.globalAlpha = 0.55;
+    pts.forEach((c, i) => {
+      if (sim.pinned.has(i)) return;
+      const q = sim.attach ? sim.loop[sim.attach[i]] : nearestOnChain(sim.loop, sim.closed, c).q;
+      g.beginPath(); g.moveTo(X(c[0]), Y(c[1])); g.lineTo(X(q[0]), Y(q[1])); g.stroke();
+    });
+    g.globalAlpha = 1;
+    // chain
+    g.strokeStyle = colors.steel; g.lineWidth = 3 * dpr; g.lineJoin = "round";
+    g.beginPath();
+    sim.loop.forEach((p, k) => k ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])));
+    if (sim.closed) g.closePath();
+    g.stroke();
+    g.fillStyle = colors.steel;
+    for (const p of sim.loop) { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 1.6 * dpr, 0, 7); g.fill(); }
+    // in the coarse phase, show the real cities faintly
+    if (phase === "coarse") {
+      g.fillStyle = colors.muted;
+      for (const c of cities) { g.beginPath(); g.arc(X(c[0]), Y(c[1]), 2.5 * dpr, 0, 7); g.fill(); }
+    }
+    // holes / weights
+    pts.forEach((c, i) => {
+      const wt = sim.w[i], r = (phase === "coarse" ? 4 + 2.2 * Math.sqrt(wt) : 5) * dpr;
+      const reached = sim.pinned.has(i) || (!sim.attach && nearestOnChain(sim.loop, sim.closed, c).d < 0.006);
+      g.beginPath(); g.arc(X(c[0]), Y(c[1]), r, 0, 7);
+      g.fillStyle = reached ? colors.brass : colors.sheet; g.fill();
+      g.strokeStyle = colors.brass; g.lineWidth = 1.6 * dpr; g.stroke();
+      if (phase === "coarse") {
+        g.fillStyle = colors.ink; g.font = `${10 * dpr}px ${getComputedStyle(document.body).getPropertyValue("--mono")}`;
+        g.fillText(String(wt), X(c[0]) + r + 2 * dpr, Y(c[1]) - r);
+      }
+    });
+    // fixed mounts
+    for (const [, ci] of sim.pins) {
+      const c = cities[ci], x = X(c[0]), y = Y(c[1]), s = 9 * dpr;
+      g.fillStyle = colors.pin;
+      g.beginPath(); g.moveTo(x, y + 2 * dpr); g.lineTo(x - s, y + s + 6 * dpr); g.lineTo(x + s, y + s + 6 * dpr); g.closePath(); g.fill();
+      g.fillStyle = colors.ink; g.font = `600 ${11 * dpr}px system-ui, sans-serif`;
+      g.fillText(ci === 0 ? "A" : "B", x + s + 3 * dpr, y + s + 4 * dpr);
+    }
+  }
+
+  function drawElev() {
+    const { w, h, dpr } = fit(elev), g = elev.getContext("2d");
+    g.clearRect(0, 0, w, h);
+    const top = 18 * dpr, cwX = w - 40 * dpr, span = cwX - 40 * dpr;
+    g.strokeStyle = colors.ink; g.lineWidth = 2 * dpr;
+    g.beginPath(); g.moveTo(8 * dpr, top); g.lineTo(w - 8 * dpr, top); g.stroke();
+    g.fillStyle = colors.muted; g.font = `${10 * dpr}px ui-monospace, monospace`;
+    g.fillText("TABLE", 10 * dpr, top - 6 * dpr);
+    const pts = sim.cities;
+    pts.forEach((c, i) => {
+      const x = 20 * dpr + c[0] * span;
+      const d = sim.pinned.has(i) ? 0 : sim.attach ? Math.hypot(c[0] - sim.loop[sim.attach[i]][0], c[1] - sim.loop[sim.attach[i]][1]) : nearestOnChain(sim.loop, sim.closed, c).d;
+      const depth = top + 14 * dpr + (1 - Math.min(d, 0.5) / 0.5) * (h - top - 40 * dpr);
+      g.strokeStyle = colors.muted; g.lineWidth = 1 * dpr;
+      g.beginPath(); g.moveTo(x, top); g.lineTo(x, depth); g.stroke();
+      const s = (phase === "coarse" ? 5 + 2 * Math.sqrt(sim.w[i]) : 6) * dpr;
+      g.fillStyle = d < 0.006 ? colors.brass : colors.sheet; g.strokeStyle = colors.brass; g.lineWidth = 1.5 * dpr;
+      g.fillRect(x - s / 2, depth, s, s); g.strokeRect(x - s / 2, depth, s, s);
+    });
+    // counterweight: rides up as T is lowered
+    const Tn = Math.log(sim.T / sim.opts.T1) / Math.log(sim.opts.T0 / sim.opts.T1);
+    const cy = top + 10 * dpr + Tn * (h - top - 44 * dpr), cs = 22 * dpr;
+    g.strokeStyle = colors.steel; g.lineWidth = 1.5 * dpr;
+    g.beginPath(); g.moveTo(cwX, top); g.lineTo(cwX, cy); g.stroke();
+    g.fillStyle = colors.steel; g.fillRect(cwX - cs / 2, cy, cs, cs);
+    g.fillStyle = colors.muted; g.fillText("T", cwX + cs / 2 + 4 * dpr, cy + cs / 2 + 3 * dpr);
+  }
+
+  function readouts() {
+    const closed = ui.bc !== "path";
+    $("rT").textContent = sim.T.toFixed(2);
+    let off = 0;
+    sim.cities.forEach((c, i) => {
+      if (sim.pinned.has(i)) return;
+      const d = sim.attach ? Math.hypot(c[0] - sim.loop[sim.attach[i]][0], c[1] - sim.loop[sim.attach[i]][1]) : nearestOnChain(sim.loop, sim.closed, c).d;
+      if (d > 0.006) off++;
+    });
+    $("rOff").textContent = `${off} of ${sim.cities.length - sim.pinned.size}`;
+    $("rRefL").textContent = ref.exact ? "Optimum (exact)" : "Best of 40 × 2-opt";
+    $("rRef").textContent = ref.len.toFixed(4);
+    if (phase === "fine") {
+      route = tourFromLoop(sim);
+      const L = routeLength(cities, route, closed), gap = L / ref.len - 1;
+      $("rLen").textContent = L.toFixed(4);
+      $("rGap").textContent = (gap < 1e-6 ? "0.0" : (100 * gap).toFixed(1)) + "%";
+      $("rGap").className = gap < 1e-6 ? "gap-good" : "";
+      if (coarse && sim.done) {                 // the same map without sub-trusses, for comparison
+        if (plainGap === null) plainGap = runHeadless(cities, simOpts()).len / ref.len - 1;
+        $("rGap").textContent += ` (plain chain ${plainGap < 1e-6 ? "0.0" : (100 * plainGap).toFixed(1)}%)`;
+      }
+    } else { $("rLen").textContent = "coarse stage"; $("rGap").textContent = "–"; $("rGap").className = ""; }
+    const st = $("status");
+    if (sim.done) st.textContent = "Settled. The route is read off the order in which the rings sit along the chain.";
+    else if (phase === "coarse") st.textContent = `Sub-truss stage: ${sim.cities.length} cluster weights (sizes shown) shape the chain first.`;
+    else if (ui.order === 1) st.textContent = "Linear truss: one equilibrium, fixed by which bead each city was tied to.";
+    else if (coarse) st.textContent = "Fine stage: the chain starts from the sub-truss shape and settles onto every city.";
+    else st.textContent = "Lowering the counterweight. The chain opens from the Varignon point toward the holes.";
+  }
+
+  function tick() {
+    if (!ui.paused && !(phase === "fine" && sim.done)) {
+      const per = Math.max(3, Math.round((sim.opts.steps + sim.opts.settle) / (phase === "coarse" ? 150 : 700)));   // coarse stage: ~2.5 s
+      for (let k = 0; k < per && !sim.done; k++) step(sim);
+      if (sim.done && phase === "coarse") {
+        sim = makeSim(cities, Object.assign(simOpts(), { initLoop: sim.loop, T0: 0.08 * cities.length, steps: 2000 }));
+        phase = "fine";
+      }
+    }
+    drawPlan(); drawElev();
+    if (frame++ % 6 === 0 || sim.done) readouts();
+    requestAnimationFrame(tick);
+  }
+
+  // controls
+  $("n").addEventListener("input", e => { ui.n = +e.target.value; $("nOut").textContent = ui.n; });
+  $("n").addEventListener("change", newCities);
+  $("order").addEventListener("change", e => { ui.order = +e.target.value; restart(); });
+  $("bc").addEventListener("change", e => { ui.bc = e.target.value; ref = referenceRoute(cities, ui.bc !== "path"); restart(); });
+  $("joint").addEventListener("change", e => { ui.joint = e.target.value; $("eiField").hidden = ui.joint === "free"; restart(); });
+  $("ei").addEventListener("input", e => { ui.ei = +e.target.value; $("eiOut").textContent = (ui.ei * 1e-5).toExponential(0); });
+  $("ei").addEventListener("change", restart);
+  $("multi").addEventListener("change", e => { ui.multi = e.target.checked; restart(); });
+  $("clusterer").addEventListener("change", e => { ui.clusterer = e.target.value; restart(); });
+  $("run").addEventListener("click", restart);
+  $("newc").addEventListener("click", () => { ui.seed++; newCities(); });
+  $("pause").addEventListener("click", e => { ui.paused = !ui.paused; e.target.textContent = ui.paused ? "Resume" : "Pause"; });
+
+  // findings tables
+  const pct = v => (v == null ? "–" : v.toFixed(1) + "%");
+  const bar = (v, max, alt) => `<div class="bar${alt ? " alt" : ""}"><i style="width:${Math.min(100, (100 * v) / max)}%"></i></div>`;
+  const ms = v => v < 1000 ? `${v} ms` : `${(v / 1000).toFixed(v < 10000 ? 1 : 0)} s`;
+  const R = RESULTS;
+  {
+    const show = [
+      ["LKH (10 runs)", "LKH, state of the art"],
+      ["chain-sub-2nd+or-opt", "Chain + sub-trusses, then Or-opt"],
+      ["OR-Tools guided local search (2 s)", "Google OR-Tools, 2 s"],
+      ["2-opt+or-opt", "2-opt + Or-opt"],
+      ["chain-sub-2nd+2-opt", "Chain + sub-trusses, then 2-opt"],
+      ["2-opt", "2-opt"],
+      ["chain-sub-2nd", "Chain + sub-trusses (gravity only)"],
+      ["Christofides", "Christofides"],
+      ["chain-2nd", "Chain, one level (gravity only)"],
+      ["greedy-edge", "Greedy edge"],
+      ["nearest-neighbour", "Nearest neighbour"],
+    ];
+    const ns = [20, 50, 100, 200, 500];
+    $("tCompare").innerHTML = `<tr><th>Method</th>${ns.map(n => `<th class="num">${n} cities</th>`).join("")}</tr>` +
+      show.map(([k, label]) => `<tr><td${k.startsWith("chain") ? ' style="font-weight:600"' : ""}>${label}</td>` +
+        ns.map(n => { const v = R.compare[k]?.[n]; return `<td class="num">${v ? `${pct(v.gap)} <span style="color:var(--muted)">${ms(v.ms)}</span>` : "–"}</td>`; }).join("") + "</tr>").join("");
+  }
+  {
+    const p = R.patterns, c = R.compare;
+    const rows = [["1st order (linear)", p["1st"].uniform], ["2nd order (sliding rings)", c["chain-2nd"][100].gap], ["3rd order (gravity cable)", c["chain-3rd"][100].gap]];
+    const max = Math.max(...rows.map(r => r[1]));
+    $("tOrders").innerHTML = `<tr><th>100 random cities</th><th class="num">Gap</th><th></th></tr>` +
+      rows.map(([l, v]) => `<tr><td>${l}</td><td class="num">${pct(v)}</td><td>${bar(v, max)}</td></tr>`).join("");
+  }
+  {
+    const x = R.crossings;
+    $("tCross").innerHTML = `<tr><th>20–100 cities</th><th class="num">Before</th><th class="num">After</th></tr>` +
+      `<tr><td>3rd order, runs that tangle</td><td class="num">${x.before.order3_tangled}</td><td class="num">${x.after.order3_tangled}</td></tr>` +
+      `<tr><td>3rd order, mean gap</td><td class="num">${pct(x.after.order3_gap_before)}</td><td class="num">${pct(x.after.order3_gap)}</td></tr>` +
+      `<tr><td>2nd order, mean gap</td><td class="num">${pct(x.after.order2_gap_before)}</td><td class="num">${pct(x.after.order2_gap)}</td></tr>`;
+  }
+  {
+    const c = R.compare, cl = R.clusters, ns = [20, 50, 100, 200, 500];
+    $("tMulti").innerHTML = `<tr><th>Cities</th><th class="num">One chain</th><th class="num">k-means</th><th class="num">Newtonian</th></tr>` +
+      ns.map(n => `<tr><td class="num" style="text-align:left">${n}</td><td class="num">${pct(c["chain-2nd"][n]?.gap)}</td><td class="num">${pct(cl["ml-o2-kmeans"]?.[n]?.gap)}</td><td class="num">${pct(cl["ml-o2-gravity"]?.[n]?.gap)}</td></tr>`).join("") +
+      `<tr><td>Clustered map (100)</td><td class="num">${pct(R.patterns["2nd"].clusters)}</td><td class="num">${pct(R.patterns["sub-2nd-kmeans"].clusters)}</td><td class="num">${pct(R.patterns["sub-2nd-gravity"].clusters)}</td></tr>`;
+  }
+  {
+    const f = R.finishers, ns = [20, 50, 100, 200];
+    const rows = [["nn + none", "Nearest neighbour, as is"], ["nn + tablebase", "… + tablebase"], ["nn + or-opt+tablebase", "… + Or-opt + tablebase"], ["chain + none", "Chain, as is"], ["chain + tablebase", "… + tablebase"], ["chain + or-opt+tablebase", "… + Or-opt + tablebase"]];
+    $("tFinish").innerHTML = `<tr><th>Opening, then finish</th>${ns.map(n => `<th class="num">${n}</th>`).join("")}</tr>` +
+      rows.map(([k, l]) => `<tr><td>${l}</td>${ns.map(n => `<td class="num">${pct(f[k]?.[n])}</td>`).join("")}</tr>`).join("");
+  }
+  {
+    const p = R.patterns, kinds = ["ring", "lines", "ring+clusters", "lines+clusters", "clusters", "uniform", "grid+blob", "grid", "two-rings"];
+    const methods = [["2nd", "Chain, 2nd order"], ["sub-2nd-kmeans", "Sub-trusses, k-means"], ["sub-2nd-gravity", "Sub-trusses, Newtonian"], ["sub-3rd-gravity", "Sub-trusses, Newtonian, 3rd"], ["2-opt", "2-opt (no physics)"]];
+    const best = k => Math.min(...methods.map(([m]) => p[m][k]));
+    $("tPatterns").innerHTML = `<tr><th>Method</th>${kinds.map(k => `<th class="num">${k.replace("+", " + ")}</th>`).join("")}</tr>` +
+      methods.map(([m, l]) => `<tr><td>${l}</td>${kinds.map(k => `<td class="num"${p[m][k] === best(k) ? ' style="color:var(--ref);font-weight:600"' : ""}>${pct(p[m][k])}</td>`).join("")}</tr>`).join("");
+  }
+  {
+    const max = 12;
+    $("tEi").innerHTML = `<tr><th>10 cities</th><th class="num">Gap</th></tr>` +
+      [["Free rotation", 1.79], ["EI 2e-5, permanent", 6.74], ["EI 1e-4, permanent", 10.97], ["EI 2e-5, relaxes while cooling", 4.86]]
+        .map(([l, v]) => `<tr><td>${l}</td><td class="num">${pct(v)}</td></tr>`).join("");
+  }
+  {
+    const f = R.fabric, names = { none: "No grooves", knn5: "5 nearest neighbours", noisy: "Realistic learned map", oracle: "The optimal tour itself" };
+    $("tFabric").innerHTML = `<tr><th>Grooves</th><th class="num">50</th><th class="num">100</th></tr>` +
+      Object.entries(names).map(([k, l]) => `<tr><td>${l}</td><td class="num">${pct(f[k]?.[50])}</td><td class="num">${pct(f[k]?.[100])}</td></tr>`).join("");
+  }
+  $("pCompress").textContent = `Storing cities in tour order as deltas costs about Σ log|Δ| bits, not Σ|Δ| length. Measured exactly on 10 cities: the shortest tour was also the bit-optimal one in ${R.compression.same} cases and otherwise cost only ${R.compression.extraBits}% more bits, while the bit-optimal tour was ${R.compression.longer}% longer. They should drift apart on clustered data.`;
+
+  newCities();
+  requestAnimationFrame(tick);
+})();
+</script>

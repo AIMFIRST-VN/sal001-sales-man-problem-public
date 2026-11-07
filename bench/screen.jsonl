@@ -1,0 +1,6 @@
+{"block": "my", "cities": 6034, "passes": 21, "record": 16216107, "fresh_best_m": 0, "fresh_ties": 60, "fresh_better": 0, "eax_norec_m": 0, "eax_norec_edges_diff": 104, "eax_rec_m": 0, "verdict": "solved?"}
+{"block": "tw", "cities": 5746, "passes": 6, "record": 10815211, "fresh_best_m": 0, "fresh_ties": 23, "fresh_better": 0, "eax_norec_m": 0, "eax_norec_edges_diff": 35, "eax_rec_m": 0, "verdict": "solved?"}
+{"block": "jv", "cities": 3121, "passes": 18, "record": 7203082, "fresh_best_m": 0, "fresh_ties": 27, "fresh_better": 0, "eax_norec_m": 0, "eax_norec_edges_diff": 8, "eax_rec_m": 0, "verdict": "solved?"}
+{"block": "ht", "cities": 9732, "passes": 26, "record": 18127351, "fresh_best_m": 0, "fresh_ties": 1, "fresh_better": 0, "eax_norec_m": 0, "eax_norec_edges_diff": 68, "eax_rec_m": 0, "verdict": "solved?"}
+{"block": "vn", "cities": 3608, "passes": 39, "record": 9652591, "fresh_best_m": 0, "fresh_ties": 60, "fresh_better": 0, "eax_norec_m": 0, "eax_norec_edges_diff": 39, "eax_rec_m": 0, "verdict": "solved?"}
+{"block": "gt", "cities": 12620, "passes": 55, "record": 29373041, "fresh_best_m": 0, "fresh_ties": 5, "fresh_better": 0, "eax_norec_m": 0, "eax_norec_edges_diff": 139, "eax_rec_m": 0, "verdict": "solved?"}
