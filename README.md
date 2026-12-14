@@ -41,9 +41,11 @@ append-only, hash-chained ledger:
 | same length, edges no tour had before | 1 per new edge (maps the plateau: orange on the board) |
 | longer, duplicate, invalid | 0 |
 
-Coins are **points, not money**: they cannot be sold or exchanged. That is required by the licences of the
-solvers we use until their authors agree otherwise (see [docs/LICENSES.md](docs/LICENSES.md)). The ledger's head
-hash can be published, so anyone can check that no entry was changed.
+Coins are **points on a test ledger, not money**: nothing is sold, listed or exchangeable today. A token with
+value is planned (a preview on Solana, which may be replaced 1:1); whether and how it can ever be sold depends on
+the licences of the solvers we use (LKH-3 and Concorde are academic and non-commercial, see
+[docs/LICENSES.md](docs/LICENSES.md)) and on legal advice. We will say so here before anything changes. The
+ledger's head hash can be published, so anyone can check that no entry was changed.
 
 ## Verification
 
